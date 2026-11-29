@@ -1680,11 +1680,89 @@
       ]
     },
 
-        {text: `-`, },
-        {text: `-`, },
-        {text: `-`, },
-        {text: `-`, },
-        {text: `-`, },
+    /* рядки */
+    {
+      text: `Парковка заповнена різними авто. Наступного місця її збільшать у 2 рази.
+      Миколі потрібна інформація парковку та авто на ній.`,
+
+      inTitle: [
+        `список рядків — марки авто`
+      ],
+      outTitle: [
+        `рядок — авто на 4-му місці`,
+        `ціле число — розмір парковки наступного місяця`,
+        `рядок — авто на 3-му місці з кінця`,
+        `список рядків — авто на місцях [2;6]`
+      ],
+      tests: [
+        [['Ford', 'BMW', 'Ford', 'Fiat', 'Volvo', 'Mercedes', 'Tesla', 'Fiat', 'Peugeot'], '==>', 'Fiat', 18, 'Tesla', ['BMW', 'Ford', 'Fiat', 'Volvo', 'Mercedes']],
+      ]
+    },
+
+    /* рядки */
+    {
+      text: `Паркова заповнена різними авто. Олеся шукає авто Fiat. Скільки їх?`,
+
+      inTitle: [
+        `список рядків — марки авто`
+      ],
+      outTitle: [
+        `ціле число — кількість Fiat`
+      ],
+      tests: [
+        [['Ford', 'BMW', 'Ford', 'Fiat', 'Volvo', 'Fiat', 'Mercedes', 'Tesla', 'Fiat', 'Ferrari', 'Peugeot'], '==>', 3],
+        [['BMW', 'Ford', 'Fiat', 'Volvo', 'Peugeot'], '==>', 1],
+        [['Tesla', 'Volvo'], '==>', 0],
+      ]
+    },
+
+    /* рядки */
+    {
+      text: `Паркова заповнена різними авто. Олесі треба вибрати список авто з довжиною марки більше 4 букв.
+      Допоможіть їй.`,
+
+      inTitle: [
+        `список рядків — марки авто`
+      ],
+      outTitle: [
+        `список рядків — авто з довгою маркою`
+      ],
+      tests: [
+        [['Saab', 'BMW', 'Ford', 'Fiat', 'Volvo', 'Jeep', 'Mercedes', 'Tesla', 'Fiat', 'Ferrari', 'Peugeot'], '==>', ['Volvo', 'Mercedes', 'Tesla', 'Ferrari', 'Peugeot']],
+      ]
+    },
+
+    /* рядки */
+    {
+      text: `Паркова заповнена різними авто. Усі авто марки Fiat забрали на ремонт. Позначте їх місця трьома іксами.`,
+
+      inTitle: [
+        `список рядків — марки авто`
+      ],
+      outTitle: [
+        `список рядків — марки авто без Fiat`
+      ],
+      tests: [
+        [['Ford', 'BMW', 'Ford', 'Fiat', 'Volvo', 'Fiat', 'Mercedes', 'Tesla', 'Fiat', 'Ferrari', 'Peugeot', 'Fiat', 'Fiat'], '==>', ['Ford', 'BMW', 'Ford', 'xxx', 'Volvo', 'xxx', 'Mercedes', 'Tesla', 'xxx', 'Ferrari', 'Peugeot', 'xxx', 'xxx']],
+      ]
+    },
+
+    /* рядки */
+    {
+      text: `Паркова заповнена різними авто. Миколі потрібен список авто, що починаються на букву «F».
+      Допоможіть йому.`,
+
+      inTitle: [
+        `список рядків — марки авто`
+      ],
+      outTitle: [
+        `список рядків — авто, що починаються на «F»`
+      ],
+      tests: [
+        [['Saab', 'BMW', 'Ford', 'Fiat', 'Volvo', 'Jeep', 'Mercedes', 'Tesla', 'Fiat', 'Ferrari', 'Peugeot'], '==>', ['Ford', 'Fiat', 'Fiat', 'Ferrari']],
+        [['Jeep', 'Saab', 'Fisker', 'Mercedes', 'Fiat'], '==>', ['Fisker', 'Fiat']],
+      ]
+    },
 
     /* лог */
     {
