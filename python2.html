@@ -1,0 +1,616 @@
+<html lang="uk" ontouchstart="touchStart()" ontouchend="touchEnd(listBox.selectedIndex)">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Задачі</title>
+
+<!--================================-->
+<style>
+  body {
+    margin: 0;
+    padding: 5px;
+    font-family: 'Arial', sans-serif;
+    color: #333333;
+    background-color: #f5f4e5;
+  }
+
+  .task-content {
+    margin: 5px;
+    padding: 2px;
+    max-width: 600px;
+    line-height: 1.5;
+    background-color: #ffffff;
+  }
+
+  @media screen and (min-width: 900px) {
+    body {
+      font-size: 18px;
+    }
+
+    .task-content {
+      margin: 5px 120px;
+    }
+  }
+
+  .task-header {
+    margin: 0;
+    padding: 2px;
+    display: flex;
+    border-radius: 5px;
+    line-height: 2;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    text-align: center;
+    background-color: #97d397;
+  }
+
+  .task-button {
+    overflow: hidden;
+    margin: 1px;
+    padding: 2px 4px;
+    width: 35px;
+    border: 1px solid #333333;
+    border-radius: 5px;
+    background: linear-gradient(to bottom, #d0ecf4, #5bc9e1, #d0ecf4);
+    cursor: pointer;
+  }
+
+  select {
+    min-width: 120px;
+    padding: 2px 5px;
+    font-size: 1em;
+    border: 2px outset #333333;
+    border-radius: 5px;
+    background: linear-gradient(to bottom, #ffffff, #b0c4de, #ffffff);
+  }
+
+  .task-main {
+    padding: 10px 5px 5px 5px;
+  }
+
+  .task-number {
+    padding-right: 7px;
+    font-weight: bold;
+  }
+
+  .task-text {
+    padding: 5px;
+  }
+
+  .task-hint {
+    padding-bottom: 5px;
+    font-size: 0.9em;
+  }
+
+  .task-container,
+  .task-solve-container {
+    max-width: 600px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .task-container img,
+  .task-solve-container img {
+    max-width: 100%;
+    width: auto;
+    height: auto;
+    border-radius: 5px;
+    border: 1px dotted #333333;
+    object-fit: contain;
+  }
+
+  .task-tests {
+    padding: 7px 7px 0 7px;
+    background-color: #fffff0;
+    border-top: 1px dotted #333333;
+    font-family: 'Consolas', monospace;
+  }
+
+  .task-tests table {
+    margin: 0 auto;
+    width: fit-content;
+    font-size: 0.8em;
+    border-spacing: 5px;
+    line-height: 1.4;
+    border-collapse: collapse;
+  }
+
+  .task-tests td {
+    min-width: 30px;
+    padding: 5px 10px;
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  .row-0 td {
+    font-family: 'Arial', sans-serif;
+    text-align: center;
+    font-weight: bold;
+
+  }
+
+  .row-1 td {
+    border: 1px solid #cccccc;
+    font-family: 'Arial', sans-serif;
+    background-color: #f8f8ff;
+  }
+
+  .row-2 td {
+    border: 1px solid #cccccc;
+  }
+
+  .task-solve {
+    padding: 5px;
+  }
+
+  .task-solve-title {
+    padding: 10px 7px 7px 7px;
+    font-size: 0.9em;
+    font-style: italic;
+    text-align: center;
+    font-weight: bold;
+  }
+
+  input {
+    margin: 2px 10px;
+  }
+</style>
+
+<!--================================-->
+
+<body onload="Start(location.search)">
+
+  <div class="task-content">
+
+    <div class="task-header">
+      <div class="task-button" onclick="ShowItem(listBox.selectedIndex - 1)">&#9668;</div>
+      <select id="listBox" size="1" onchange="ShowItem(this.selectedIndex)"></select>
+      <div class="task-button" onclick="ShowItem(listBox.selectedIndex + 1)">&#9658;</div>
+    </div>
+
+    <div class="task-main">
+      <div class="task-text">
+        <span class="task-number" id="taskNumber"></span>
+        <span id="taskText"></span>
+      </div>
+      <div id="taskHint" class="task-hint"></div>
+      <div class="task-container"><img id="taskImage" src="" alt=""></div>
+    </div>
+
+    <div class="task-tests">
+      <table id="taskTests">
+      </table>
+    </div>
+
+    <div id="taskSolveTitle" class="task-solve-title">
+      <label><input type="checkbox" id="taskIsSolve" onclick="ViewSolve()">Розв'язок</label>
+    </div>
+    <div id="taskSolve" class="task-solve">
+      <div class="task-solve-container"> <img id="taskSolveImage" src="" alt=""> </div>
+    </div>
+  </div>
+
+</body>
+
+<!--================================-->
+<script>
+  var startX, startY;
+  var myList = document.getElementById('listBox');
+  var myNumber = document.getElementById('taskNumber');
+  var myText = document.getElementById('taskText');
+  var myHint = document.getElementById('taskHint');
+  var myImage = document.getElementById('taskImage');
+  var myTests = document.getElementById('taskTests');
+  var mySolveTitle = document.getElementById('taskSolveTitle');
+  var myIsSolve = document.getElementById('taskIsSolve');
+  var mySolve = document.getElementById('taskSolve');
+  var mySolveImage = document.getElementById('taskSolveImage');
+
+  var n = 0;
+
+  Array.prototype.toString = function () {
+    return this.join(', ');
+  };
+  //-------------------------------------
+  function Start(txt) {
+    let s = '';
+    let sign = '';
+    for (let i = 0; i < tasks.length; i++) {
+      sign = '';
+      if ('notSolve' in tasks[i]) sign = '*';
+      if (!('text' in tasks[i])) sign = ' -';
+      s += '<option>' + (i + 1) + sign + '</option>';
+    }
+    myList.innerHTML = s;
+
+    const par = decodeURI(txt).trim().slice(1);
+    n = 0;
+    if (par.length > 0 && !(isNaN(par)) && Number.isInteger(Number(par))) {
+      n = Number(par) - 1;
+    }
+    ShowItem(n);
+  }
+
+  //-------------------------------------
+  function ViewSolve() {
+    if (myIsSolve.checked) {
+      mySolveImage.src = 'python/' + (n + 1) + '.png';
+      mySolve.style.display = '';
+    } else {
+      mySolveImage.src = '';
+      mySolve.style.display = 'none';
+    }
+  }
+
+  //-------------------------------------
+  function ShowItem(num) {
+    if (tasks.length === 0) return;
+    n = num;
+    if (n >= tasks.length) n = tasks.length - 1;
+    if (n < 0) n = 0;
+
+    let task = tasks[n];
+    myList.selectedIndex = n;
+
+    myNumber.innerHTML = '№&nbsp;' + (n + 1) + '.';
+    if ('noView' in task) {
+      myText.innerHTML = 'Приховано!';
+      myHint.style.display = 'none';
+      myImage.style.display = 'none';
+      myTests.style.display = 'none';
+      mySolveTitle.style.display = 'none';
+      return;
+    }
+
+    task.text ??= 'Приховано!';
+    task.inCount ??= 0;
+    task.tests ??= [[]];
+    task.hint ??= '';
+
+    //-------------------------
+    myText.innerHTML = task.text;
+
+    if (task.hint === '') {
+      myHint.style.display = 'none';
+    } else {
+      myHint.innerHTML = '(' + task.hint + ')';
+      myHint.style.display = 'block';
+    }
+
+    if ('img' in task) {
+      myImage.src = 'python/' + (n + 1) + '+.png';
+      myImage.style.display = 'line';
+    } else {
+      myImage.style.display = 'none';
+    }
+
+    let s = '<tr class="row-0"><td>Задано:</td><td>&nbsp;</td><td>Виведіть:</td></tr>';
+    for (let i = 0; i < task.tests.length; i++) {
+      if (i === 0) {
+        s += '<tr class="row-1">';
+      } else {
+        s += '<tr class="row-2">';
+      }
+      s += '<td>';
+      for (let j = 0; j < task.inCount; j++) {
+        s += task.tests[i][j] + '<br>';
+      }
+      s += '</td><td>==></td><td>';
+      for (let j = task.inCount; j < task.tests[i].length; j++) {
+        s += task.tests[i][j] + '<br>';
+      }
+      s += '</td></tr>';
+    }
+    myTests.style.display = 'block';
+    myTests.innerHTML = s;
+
+    myIsSolve.checked = false;
+    mySolve.style.display = 'none';
+    if ('notSolve' in task) {
+      mySolveTitle.style.display = 'none';
+    } else {
+      mySolveTitle.style.display = 'block';
+    }
+  }
+
+  //-------------------------------------
+  function touchStart() {
+    startX = event.touches[0].clientX;
+    startY = event.touches[0].clientY;
+  }
+  function touchEnd(n) {
+    let dX = event.changedTouches[0].clientX - startX;
+    let dY = event.changedTouches[0].clientY - startY;
+    if (dX > 50 && Math.abs(dX) > Math.abs(dY)) ShowItem(n - 1);
+    if (dX < -50 && Math.abs(dX) > Math.abs(dY)) ShowItem(n + 1);
+  }
+
+  //===================================== « »  ’  ?&nbsp;–
+  const tasks = [
+
+    // +++++++++++++ 7 - 1 +++++++++++++++++++++++++++++++
+    // +++++++++++++++++++++++++++++++++++++++++++++++++++
+
+    /* приклад */
+
+    /* лог */
+    {
+      text: `Олеся відповідає на тестове запитання: «Столиця України?». Чи правильно відповіла Олеся?<br>
+      ** використайте логічну величину<br>
+      ** використайте в розгалуженні операцію «not»`,
+      inCount: 1,
+      tests: [
+        ['відповідь на&nbsp;запитання', '«Правильно» |&nbsp;«Неправильно»'],
+        ['Київ', 'Правильно'],
+        ['Лондон', 'Неправильно'],
+      ]
+    },
+
+    /* лог */
+    {
+      text: `Микола вводить вік знайомого. Чи є він повнолітнім? Скільки років йому до повноліття?<br>
+      ** використайте логічну величину`,
+      inCount: 1,
+      tests: [
+        ['вік', '«Неповнолітній» |&nbsp;«Повнолітній»', 'років&nbsp;до&nbsp;повноліття'],
+        [25, 'Повнолітній'],
+        [14, 'Неповнолітній', 4],
+        [18, 'Повнолітній'],
+      ]
+    },
+
+    /* рядки */
+    {
+      text: `Микола вводить пароль і хоче знати інформацію про нього.`,
+      inCount: 1,
+      tests: [
+        ['пароль', 'третій&nbsp;символ&nbsp;пароля', 'довжина&nbsp;пароля', 'останній&nbsp;символ&nbsp;пароля',
+          'з 2-го по 4-ий символи пароля (Зріз)', 'символ посередині пароля (приблизно)'],
+        ['y5e6gfn', 'e', 7, 'n', '5e6', '6'],
+        ['5vx7d', 'x', 5, 'd', 'vx7', 'x'],
+      ]
+    },
+
+    /* рядки */
+    {
+      text: `Микола створив пароль. Скільки у ньому символів (наприклад, крапок)?`,
+      inCount: 2,
+      tests: [
+        ['пароль', 'символ&nbsp;для&nbsp;пошуку', 'кількість&nbsp;символів'],
+        ['de..6.', '.', 3],
+        ['5vb', '.', 0],
+        ['gghg5g', 'g', 4],
+        ['tuuur', 'r', 1],
+      ]
+    },
+
+    /* рядки */
+    {
+      text: `Микола створив пароль і хоче його вдосконалити, видаливши пропуски і крапки.`,
+      inCount: 1,
+      tests: [
+        ['пароль', 'вдосконалений&nbsp;пароль'],
+        ['de de  d ', 'deded'],
+        [' h h', 'hh'],
+        ['a b.b. a..', 'abba'],
+      ]
+    },
+
+    /* рядки */
+    {
+      text: `Микола створив пароль. Упорядкуйте символи пароля за алфавітом.`,
+      inCount: 1,
+      tests: [
+        ['пароль', '«упорядкований»&nbsp;пароль'],
+        ['degwed', 'ddeegw'],
+        ['6237111', '1112367'],
+      ]
+    },
+
+    /* рядки */
+    {
+      text: `Микола створив пароль і хоче його «спростити», залишивши тільки букви «a» і «b».`,
+      inCount: 1,
+      tests: [
+        ['пароль', '«спрощений»&nbsp;пароль'],
+        ['faaga', 'aaa'],
+        ['deaavb', 'aab'],
+        ['agbdbb.a.', 'abbba'],
+      ]
+    },
+
+    /* рядки */
+    {
+      text: `Парковка заповнена різними авто. Наступного місця її збільшать у 2 рази.
+      Миколі потрібна інформація парковку та авто на ній.`,
+      inCount: 1,
+      tests: [
+        ['список&nbsp;авто', 'авто на&nbsp;4-му місці', 'розмір парковки наступного місяця',
+        'авто на 3-му місці з&nbsp;кінця', 'список авто на місцях&nbsp;[2;6]'],
+        [['Ford', 'BMW', 'Ford', 'Fiat', 'Volvo', 'Mercedes', 'Tesla', 'Fiat', 'Peugeot'],
+          'Fiat', 18, 'Tesla', ['BMW', 'Ford', 'Fiat', 'Volvo', 'Mercedes']],
+      ]
+    },
+
+    /* рядки */
+    {
+      text: `Паркова заповнена різними авто. Олеся шукає авто Fiat. Скільки їх?`,
+      inCount: 1,
+      tests: [
+        ['список авто', 'кількість Fiat'],
+        [['Ford', 'BMW', 'Ford', 'Fiat', 'Volvo', 'Fiat', 'Mercedes', 'Tesla', 'Fiat', 'Ferrari', 'Peugeot'], 3],
+        [['BMW', 'Ford', 'Fiat', 'Volvo', 'Peugeot'], 1],
+        [['Tesla', 'Volvo'], 0],
+      ]
+    },
+
+    /* рядки */
+    {
+      text: `Паркова заповнена різними авто. Олесі треба вибрати список авто з довжиною марки більше 4 букв.
+      Допоможіть їй.`,
+      inCount: 1,
+      tests: [
+        ['список&nbsp;авто', 'список&nbsp;авто з&nbsp;довгою&nbsp;маркою'],
+        [['Saab', 'BMW', 'Ford', 'Fiat', 'Volvo', 'Jeep', 'Mercedes', 'Tesla', 'Fiat', 'Ferrari', 'Peugeot'],
+        ['Volvo', 'Mercedes', 'Tesla', 'Ferrari', 'Peugeot']],
+      ]
+    },
+
+    /* рядки */
+    {
+      text: `Паркова заповнена різними авто. Усі авто марки Fiat забрали на ремонт. Позначте їх місця трьома іксами.`,
+      inCount: 1,
+      tests: [
+        ['список&nbsp;авто', 'список&nbsp;авто без&nbsp;Fiat'],
+        [['Ford', 'BMW', 'Ford', 'Fiat', 'Volvo', 'Fiat', 'Mercedes', 'Tesla', 'Fiat', 'Ferrari', 'Peugeot',
+          'Fiat', 'Fiat'],
+        ['Ford', 'BMW', 'Ford', 'xxx', 'Volvo', 'xxx', 'Mercedes', 'Tesla', 'xxx', 'Ferrari', 'Peugeot', 'xxx', 'xxx']],
+      ]
+    },
+
+    /* рядки */
+    {
+      text: `Паркова заповнена різними авто. Миколі потрібен список авто, що починаються на букву «F».
+      Допоможіть йому.`,
+      inCount: 1,
+      tests: [
+        ['список&nbsp;авто', 'список&nbsp;авто, що&nbsp;починаються на&nbsp;«F»'],
+        [['Saab', 'BMW', 'Ford', 'Fiat', 'Volvo', 'Jeep', 'Mercedes', 'Tesla', 'Fiat', 'Ferrari', 'Peugeot'],
+        ['Ford', 'Fiat', 'Fiat', 'Ferrari']],
+        [['Jeep', 'Saab', 'Fisker', 'Mercedes', 'Fiat'], ['Fisker', 'Fiat']],
+      ]
+    },
+
+    /* лог */
+    {
+      text: `Микола хоче записати два перших дні тижня англійською. Чи правильно добре він їх знає?`,
+      inCount: 2,
+      tests: [
+        ['перший&nbsp;день', 'другий&nbsp;день', '«Добре» |&nbsp;«Погано»'],
+        ['Monday', 'Tuesday', 'Добре'],
+        ['Tuesday', 'Juny', 'Погано'],
+        ['Monday', 'yyy', 'Погано'],
+      ]
+    },
+
+    /* лог */
+    {
+      text: `Студенти отримають стипендію, якщо їхній середній бал >&nbsp;3.5. Задані бали двох студентів.
+      Скільки з них отримають стипендію?`,
+      inCount: 2,
+      tests: [
+        ['бал&nbsp;1-го&nbsp;студента', 'бал&nbsp;2-го&nbsp;студента', 'кількість&nbsp;студентів'],
+        [4, 5, 2],
+        [3.2, 3.7, 1],
+        [3.9, 2, 1],
+        [3, 2.1, 0],
+      ]
+    },
+
+    /* лог */
+    {
+      text: `Оператор у школі вводить у комп'ютер оцінки учнів. Чи правильно вони виставлені?`,
+      inCount: 1,
+      tests: [
+        ['оцінка', '«Правильно» |&nbsp;«Неправильно»'],
+        [6, 'Правильно'],
+        [20, 'Неправильно'],
+        [0, 'Неправильно'],
+        [1, 'Правильно'],
+        [12, 'Правильно'],
+      ]
+    },
+
+    /* лог */
+    {
+      text: `В Україні максимально дозволена швидкість у населених пунктах 50&nbsp;км/год.
+      Відомо, з якою швидкістю рухається автомобіль Олесі.
+      Якщо Олеся порушує правила, то яке покарання її очікує від дорожньої поліції?`,
+      hint: `<=&nbsp;50 — не порушує правил, (50;&nbsp;70] — усне попередження,
+      (70;&nbsp;100] — штраф 340&nbsp;грн, >&nbsp;100 — штраф 1710&nbsp;грн`,
+      inCount: 1,
+      tests: [
+        ['швидкість', '«Не&nbsp;порушує» |&nbsp;«Попередження» |&nbsp;«Штраф&nbsp;340» |&nbsp;«Штраф&nbsp;1710»'],
+        [85, 'Штраф 340'],
+        [20, 'Не порушує'],
+        [150, 'Штраф 1710'],
+        [55, 'Попередження'],
+        [100, 'Штраф 340'],
+        [70, 'Попередження'],
+      ]
+    },
+
+    /* лог */
+    {
+      text: `Микола знає, якого місяця у нього відпустка. Допоможіть йому визначити чи це не зима.`,
+      inCount: 1,
+      tests: [
+        ['номер&nbsp;місяця', '«Зима» |&nbsp;«Не&nbsp;зима»'],
+        [1, 'Зима'],
+        [4, 'Не зима'],
+        [12, 'Зима'],
+        [9, 'Не зима'],
+      ]
+    },
+
+    /* лог */
+    {
+      text: `Нормальна температура тіла здорової людини повинна бути в межах [36.5;&nbsp;37] градусів.
+      Олеся виміряла власну температуру. Чи є вона в межах норми?<br>
+      ** використайте операцію «or» замість «and»`,
+      inCount: 1,
+      tests: [
+        ['температура', '«Так» |&nbsp;«Ні»'],
+        [39.5, 'Ні'],
+        [36.6, 'Так'],
+        [34.1, 'Ні'],
+        [37, 'Так'],
+      ],
+    },
+
+    /* лог */
+    {
+      text: `Бабуся Мколи живе у Бобровиці.
+      До якого типу належить цей населений пункт, якщо відома кількість жителів у ньому?`,
+      hint: `<&nbsp;10_000 — село, [10_000;&nbsp;1_000_000) — місто, >=&nbsp;1_000_000 — мегаполіс`,
+      inCount: 1,
+      tests: [
+        ['кількість&nbsp;жителів', '«Село» |&nbsp;«Місто» |&nbsp;«Мегаполіс»'],
+        [1_000_000, 'Мегаполіс'],
+        [948, 'Село'],
+        [12_200, 'Місто'],
+        [60_000, 'Місто'],
+        [3_232_322, 'Мегаполіс'],
+      ],
+    },
+
+    /* модуль */
+    {
+      text: `Олеся намалювала коло і у нього вписала квадрат. Відома площа кола.
+      Знайдіть радіус кола та сторону квадрата.`,
+      hint: `використайте модуль math`,
+      inCount: 1,
+      tests: [
+        ['площа кола', 'радіус кола', 'сторона квадрата'],
+        [40, 3.57, 2.52],
+        [71.8, 4.78, 3.38],
+      ],
+    },
+
+    /* модуль */
+    {
+      text: `До Олесі прийшли друзі. Для чесної гри їй треба перемішати друзів випадковим чином
+      і вибрати одного ведучого та вручити йому від 1 до 10 монет. Допожіть їй.`,
+      hint: `використайте модуль random і ** скоротіть ім'я модуля як «r»`,
+      inCount: 1,
+      tests: [
+        ['список&nbsp;імен', 'список&nbsp;перемішаних&nbsp;імен', "випадкове&nbsp;ім'я",
+        'випадкова&nbsp;кількість&nbsp;монет'],
+        [['Іра', 'Володя', 'Іван', 'Аня', 'Оля'], 'вип.список', 'вип.імя', 'вип.число'],
+      ],
+    },
+
+  ];
+
+  //-------------------------------------
+</script>
