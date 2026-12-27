@@ -410,6 +410,57 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowRight') HTMLFilter(listBox.selectedIndex + 1);
 });
 
+(() => {
+  const tip = document.createElement('div');
+  tip.className = 'tt-tooltip';
+  document.body.appendChild(tip);
+
+  let activeCell = null;
+
+  const hideTip = () => {
+    tip.classList.remove('is-visible');
+    activeCell = null;
+  };
+
+  document.addEventListener('click', (e) => {
+    const cell = e.target.closest('.tt-tch');
+
+    // Ховаємо підказку, якщо клікнули повз або повторно по тій самій клітинці
+    if (!cell || cell === activeCell) {
+      hideTip();
+      return;
+    }
+
+    // Показуємо підказку лише тоді, коли текст реально обрізався
+    if (cell.scrollWidth <= cell.clientWidth) {
+      hideTip();
+      return;
+    }
+
+    activeCell = cell;
+    tip.textContent = cell.textContent.trim();
+    tip.classList.add('is-visible');
+
+    // Позиціонуємо підказку над клітинкою (або під нею, якщо зверху мало місця)
+    const rect = cell.getBoundingClientRect();
+    const tipRect = tip.getBoundingClientRect();
+
+    let left = rect.left + (rect.width - tipRect.width) / 2;
+    left = Math.max(10, Math.min(left, window.innerWidth - tipRect.width - 10));
+
+    let top = rect.top - tipRect.height - 8;
+    if (top < 10) {
+      top = rect.bottom + 8;
+    }
+
+    tip.style.left = `${left}px`;
+    tip.style.top = `${top}px`;
+  });
+
+  // Автоматично ховаємо підказку при прокручуванні сторінки
+  window.addEventListener('scroll', hideTip, { passive: true });
+})();
+
 /* =========================================
    Ініціалізація при завантаженні сторінки
    ========================================= */
