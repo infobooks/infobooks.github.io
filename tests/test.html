@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тестування — ІнфоКнига</title>
+  <link rel="icon" href="../favicon.ico" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+  <main class="page-wrapper">
+    <nav class="top-nav">
+      <a class="back-link" href="../tests.html">← До списку тестів</a>
+    </nav>
+
+    <div class="task-content">
+      <!-- Шапка тесту -->
+      <header class="task-header" id="tests_header">
+        <button type="button" class="task-button" onclick="ExitTest()" title="Завершити тест"
+          aria-label="Завершити тест">✕</button>
+        <div class="test-progress">
+          <span>№&nbsp;<span id="questNum">1</span></span>
+          <small id="questCount"></small>
+        </div>
+        <button type="button" class="task-button" onclick="NextQuestion()" title="Пропустити питання"
+          aria-label="Наступне питання">►►</button>
+      </header>
+
+      <!-- Блок питання та відповідей -->
+      <div id="testForm">
+        <div class="test-quest-box">
+          <div class="test-quest" id="quest"></div>
+          <div class="test-correct-count" id="correctCount" hidden></div>
+        </div>
+
+        <div class="test-answers-list">
+          <div class="test-answer" id="answer0" onclick="CheckAnswer(0)">
+            <span class="test-answer-num">1.</span>
+            <input id="radio0" type="radio" name="answers">
+            <span id="label0"></span>
+          </div>
+          <div class="test-answer" id="answer1" onclick="CheckAnswer(1)">
+            <span class="test-answer-num">2.</span>
+            <input id="radio1" type="radio" name="answers">
+            <span id="label1"></span>
+          </div>
+          <div class="test-answer" id="answer2" onclick="CheckAnswer(2)">
+            <span class="test-answer-num">3.</span>
+            <input id="radio2" type="radio" name="answers">
+            <span id="label2"></span>
+          </div>
+          <div class="test-answer" id="answer3" onclick="CheckAnswer(3)">
+            <span class="test-answer-num">4.</span>
+            <input id="radio3" type="radio" name="answers">
+            <span id="label3"></span>
+          </div>
+          <div class="test-answer" id="answer4" onclick="CheckAnswer(4)">
+            <span class="test-answer-num">5.</span>
+            <input id="radio4" type="radio" name="answers">
+            <span id="label4"></span>
+          </div>
+          <div class="test-answer" id="answer5" onclick="CheckAnswer(5)">
+            <span class="test-answer-num">6.</span>
+            <input id="radio5" type="radio" name="answers">
+            <span id="label5"></span>
+          </div>
+        </div>
+
+        <!-- Зображення тепер під варіантами відповідей -->
+        <div class="test-obj" id="questImgWrapper" hidden>
+          <img id="questImg" alt="Ілюстрація до питання">
+        </div>
+      </div>
+
+      <!-- Блок результату -->
+      <div class="test-result" id="resForm" hidden>
+        <div class="test-result-title">
+          <span>Результат:</span>
+          <span class="test-result-percent" id="resPercent"></span>
+        </div>
+        <div class="test-result-mark" id="testMark"></div>
+        <div class="test-result-actions">
+          <a class="back-link" href="../tests.html">← Повернутися до тестів</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const rawQuery = window.location.search.slice(1);
+    const rawName = rawQuery ? decodeURIComponent(rawQuery) : '';
+    const safeName = rawName
+      .replace(/[^a-zA-Z0-9а-яА-ЯіІїЇєЄґҐ_-]/g, '')
+      .replace(/[1*]$/, ''); // Відрізаємо '1' або '*' у кінці, щоб знайти правильний .js файл
+
+    if (!safeName) {
+      location.href = '../tests.html';
+    } else {
+      const dataScript = document.createElement('script');
+      dataScript.src = `data/${safeName}.js`;
+      dataScript.onload = () => {
+        const engineScript = document.createElement('script');
+        engineScript.src = 'test-engine.js';
+        engineScript.onload = () => StartTest();
+        document.body.appendChild(engineScript);
+      };
+      dataScript.onerror = () => alert(`Не знайдено файл тесту: data/${safeName}.js`);
+      document.body.appendChild(dataScript);
+    }
+  </script>
+</body>
+
+</html>
