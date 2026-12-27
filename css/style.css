@@ -1,0 +1,855 @@
+/* =========================================
+   1. Змінні кольорів та базові налаштування
+   ========================================= */
+:root {
+  --bg-page: #f5f4e5;
+  --text-main: #2d3748;
+  --text-link: #992211;
+  --header-bg: #86efac;
+  --group-green: #dcfce7;
+  --group-yellow: #fef9c3;
+  --card-white: #ffffff;
+  --card-ghost: #f8fafc;
+  --border-color: #cbd5e1;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px 15px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  color: var(--text-main);
+  background-color: var(--bg-page);
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+p {
+  margin: 2px 0;
+}
+
+/* =========================================
+   2. Контейнери сторінок та навігація «Назад»
+   ========================================= */
+.menu-content {
+  width: 100%;
+  max-width: 720px;
+  line-height: 1.4;
+}
+
+.menu-content--narrow {
+  max-width: 640px;
+}
+
+.page-wrapper {
+  width: 100%;
+  max-width: 720px;
+  line-height: 1.5;
+}
+
+.top-nav {
+  margin-bottom: 12px;
+  text-align: left;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  background-color: var(--card-white);
+  color: var(--text-main);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.back-link:hover {
+  background-color: #e2e8f0;
+  border-color: #94a3b8;
+}
+
+/* =========================================
+   3. Меню, картки та сітки (index, theory, tests)
+   ========================================= */
+.menu-header {
+  padding: 16px;
+  margin-bottom: 18px;
+  border-radius: 12px;
+  font-size: 1.4rem;
+  font-weight: 700;
+  text-align: center;
+  background-color: var(--header-bg);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.menu-subtitle {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 400;
+  margin-top: 4px;
+  color: #1e293b;
+}
+
+.menu-content-group {
+  margin-bottom: 18px;
+  padding: 14px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+  gap: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 64px;
+  padding: 10px 8px;
+  text-align: center;
+  color: var(--text-link);
+  font-weight: 600;
+  font-size: 0.92rem;
+  text-decoration: none;
+  border: 1px solid #94a3b8;
+  border-radius: 8px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+a.menu-item:hover,
+a.menu-item:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  border-color: var(--text-link);
+}
+
+a.menu-item:active {
+  transform: translateY(0);
+}
+
+.menu--group-header {
+  background-color: var(--header-bg);
+  color: #14532d;
+  font-weight: 700;
+  font-size: 1rem;
+  border-color: #4ade80;
+  cursor: default;
+  user-select: none;
+}
+
+.menu--color-1 {
+  background-color: var(--card-white);
+}
+
+.menu--color-2 {
+  background-color: var(--card-ghost);
+}
+
+.menu--color-3 {
+  background-color: var(--group-green);
+}
+
+.menu--color-4 {
+  background-color: var(--group-yellow);
+}
+
+.menu-footer {
+  text-align: right;
+  font-size: 0.85rem;
+  color: #475569;
+  padding: 4px 4px 0;
+}
+
+.menu-content-group a.menu-item:nth-child(odd) {
+  background-color: var(--card-white);
+}
+
+.menu-content-group a.menu-item:nth-child(even) {
+  background-color: var(--card-ghost);
+}
+
+/* =========================================
+   4. Сторінки задач та робіт (projects, scratch, python, works)
+   ========================================= */
+.task-content {
+  background-color: var(--card-white);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.task-header {
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-radius: 8px;
+  background-color: var(--header-bg);
+}
+
+.task-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 38px;
+  font-size: 1rem;
+  font-weight: bold;
+  color: #14532d;
+  background-color: var(--card-white);
+  border: 1px solid #4ade80;
+  border-radius: 8px;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.12s ease, background-color 0.15s ease;
+}
+
+.task-button:hover:not(:disabled) {
+  background-color: #dcfce7;
+  transform: translateY(-1px);
+}
+
+.task-button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.task-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+select {
+  flex: 1;
+  max-width: 340px;
+  min-width: 0;
+  height: 38px;
+  padding: 4px 10px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-main);
+  border: 1px solid #4ade80;
+  border-radius: 8px;
+  background-color: var(--card-white);
+  cursor: pointer;
+}
+
+.task-main {
+  padding: 18px 4px 10px;
+}
+
+.task-title {
+  padding: 20px 8px 12px;
+  text-align: center;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.task-number {
+  margin-right: 8px;
+  font-weight: 700;
+  color: var(--text-link);
+}
+
+.task-text {
+  padding: 12px 16px;
+  margin-bottom: 14px;
+  text-align: left;
+  line-height: 1.6;
+  background-color: var(--card-ghost);
+  border-left: 4px solid var(--header-bg);
+  border-radius: 6px;
+}
+
+.task-hint {
+  margin-top: 10px;
+  padding: 8px 14px;
+  font-size: 0.9rem;
+  color: #475569;
+  background-color: var(--group-yellow);
+  border-radius: 6px;
+}
+
+.task-obj,
+.task-container,
+.task-solve-container {
+  max-width: 100%;
+  margin: 14px auto;
+  text-align: center;
+}
+
+.task-obj img,
+.task-obj video,
+.task-container img,
+.task-solve-container img {
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+/* =========================================
+   5. Приклади виконання та посилання (projects, works)
+   ========================================= */
+.solve-title {
+  padding: 12px;
+  margin: 16px 0 12px;
+  border-top: 2px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+  background-color: var(--group-yellow);
+  border-radius: 6px;
+  text-align: center;
+  font-weight: 700;
+  color: #713f12;
+}
+
+.task-solves {
+  padding: 4px;
+}
+
+.solve-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px;
+  padding: 8px 0;
+}
+
+.solve-link-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 14px;
+  color: var(--text-link);
+  background-color: var(--card-ghost);
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid #94a3b8;
+  border-radius: 8px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.solve-link-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+  border-color: var(--text-link);
+  background-color: var(--card-white);
+}
+
+/* =========================================
+   6. Таблиця тестів та код розв'язку (python, scratch)
+   ========================================= */
+.task-tests {
+  margin-top: 12px;
+  padding: 12px;
+  background-color: #fffff0;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+
+.task-tests table {
+  margin: 0 auto;
+  width: 100%;
+  max-width: 640px;
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  border-collapse: collapse;
+}
+
+.task-tests td {
+  min-width: 30px;
+  padding: 8px 10px 8px 18px;
+  text-align: left;
+  vertical-align: middle;
+  text-indent: -10px;
+}
+
+.row-0 td {
+  font-family: inherit;
+  text-align: center;
+  font-weight: 700;
+  text-indent: 0;
+  color: #1e293b;
+  padding-bottom: 10px;
+}
+
+.row-1 td {
+  border: 1px solid var(--border-color);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  background-color: #f1f5f9;
+  font-weight: 600;
+}
+
+.row-2 td {
+  border: 1px solid var(--border-color);
+  background-color: var(--card-white);
+}
+
+.arrow-cell {
+  text-align: center !important;
+  text-indent: 0 !important;
+  font-weight: bold;
+  color: #64748b;
+  width: 48px;
+}
+
+.task-solve-title {
+  margin-top: 16px;
+  padding: 10px;
+  background-color: var(--card-ghost);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  text-align: center;
+  font-weight: 600;
+}
+
+.task-solve-title label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.task-solve {
+  padding-top: 4px;
+}
+
+input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #16a34a;
+  cursor: pointer;
+}
+
+/* Блок текстового коду Python (тема VS Code Light+) */
+.solve-code-wrapper {
+  margin: 14px auto 4px;
+  text-align: left;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+}
+
+.solve-code-wrapper pre {
+  margin: 0;
+  padding: 14px 16px;
+  background-color: #ffffff;
+  color: #001080;
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 0.94rem;
+  line-height: 1.5;
+  overflow-x: auto;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.solve-code-wrapper code {
+  font-family: inherit;
+  background: transparent;
+  padding: 0;
+}
+
+.py-kw {
+  color: #af00db;
+  font-weight: 600;
+}
+
+.py-fn {
+  color: #795e26;
+}
+
+.py-str {
+  color: #a31515;
+}
+
+.py-num {
+  color: #098658;
+}
+
+.py-com {
+  color: #008000;
+  font-style: italic;
+}
+
+/* =========================================
+   7. Адаптація для планшетів та комп'ютерів
+   ========================================= */
+@media screen and (min-width: 768px) {
+  body {
+    padding-top: 32px;
+    font-size: 17px;
+  }
+
+  .menu-content-group {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .menu-content--narrow .menu-content-group {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .task-content {
+    padding: 24px;
+  }
+}
+
+/* =========================================
+   8. Таблиця критеріїв оцінювання (docs/grading.html)
+   ========================================= */
+.grading-card {
+  background-color: var(--card-white);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 14px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.grading-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 14px;
+  padding: 10px;
+  margin-bottom: 14px;
+  background-color: var(--card-ghost);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 0.9rem;
+}
+
+.grading-table {
+  width: 100%;
+  border-collapse: collapse;
+  line-height: 1.5;
+}
+
+.grading-table td {
+  padding: 10px 12px;
+  border: 1px solid var(--border-color);
+  vertical-align: middle;
+}
+
+.mark__td1 {
+  width: 26%;
+  text-align: center;
+  background-color: #fffff0;
+}
+
+.mark__td2 {
+  font-size: 0.92rem;
+  text-align: left;
+  background-color: var(--card-white);
+}
+
+.mark__td3 {
+  text-align: center;
+  font-weight: 600;
+  background-color: var(--card-ghost);
+  color: #475569;
+}
+
+.mark__td4 {
+  font-size: 0.9rem;
+  text-align: left;
+  background-color: var(--card-ghost);
+  color: #334155;
+}
+
+.comment-short {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.82rem;
+  color: #64748b;
+}
+
+.comment-main {
+  color: #1d4ed8;
+  font-style: italic;
+}
+
+.comment-task {
+  color: #c2410c;
+  font-style: italic;
+}
+
+/* Липкий заголовок при прокручуванні таблиці */
+.sticky-header {
+  position: sticky;
+  top: 10px;
+  z-index: 10;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+}
+
+/* =========================================
+   9. Розклад уроків (timetable)
+   ========================================= */
+.tt-table-wrap {
+  margin-top: 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.tt-data {
+  width: 100%;
+  border-collapse: collapse;
+  line-height: 1.45;
+  font-size: 0.94rem;
+}
+
+.tt-data td {
+  padding: 8px 6px;
+  border-top: 1px solid var(--border-color);
+  vertical-align: middle;
+}
+
+.tt-data tr:first-child td {
+  border-top: none;
+}
+
+.tt-day {
+  min-width: 44px;
+  text-align: center;
+  font-weight: 700;
+  color: #6b21a8;
+}
+
+.tt-grp {
+  min-width: 44px;
+  text-align: center;
+  font-weight: 700;
+  color: var(--text-link);
+}
+
+.tt-kab {
+  min-width: 38px;
+  text-align: center;
+  font-weight: 600;
+  color: #15803d;
+}
+
+.tt-tch {
+  max-width: 170px;
+  color: #475569;
+  font-size: 0.9rem;
+}
+
+.tt-sub {
+  color: var(--text-main);
+  font-weight: 500;
+}
+
+.tt--color-1 {
+  background-color: var(--card-white);
+}
+
+.tt--color-2 {
+  background-color: var(--card-ghost);
+}
+
+.tt--color-3 {
+  background-color: #fee2e2;
+}
+
+.tt--color-4 {
+  background-color: var(--group-yellow);
+}
+
+.tt-link {
+  cursor: pointer;
+  padding: 2px 5px;
+  border-radius: 5px;
+  transition: background-color 0.12s ease;
+}
+
+.tt-link:hover {
+  background-color: rgba(134, 239, 172, 0.35);
+  text-decoration: underline;
+}
+
+.tt-ch {
+  vertical-align: super;
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 0.78em;
+  font-weight: 700;
+  color: #0369a1;
+}
+
+.tt-zn {
+  vertical-align: sub;
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 0.78em;
+  font-weight: 700;
+  color: #b45309;
+}
+
+.top-nav--split {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.now-btn {
+  font-family: inherit;
+  cursor: pointer;
+  background-color: var(--group-green);
+  border-color: #4ade80;
+  color: #14532d;
+}
+
+.now-btn:hover {
+  background-color: var(--header-bg);
+  border-color: #22c55e;
+}
+
+/* =========================================
+   10. Сторінка проходження тесту (tests)
+   ========================================= */
+.test-progress {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.test-progress small {
+  margin-left: 6px;
+  font-weight: 500;
+  color: #334155;
+}
+
+.test-quest-box {
+  margin-top: 16px;
+  padding: 14px 16px;
+  background-color: var(--card-ghost);
+  border-left: 4px solid var(--header-bg);
+  border-radius: 8px;
+}
+
+.test-quest {
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #1e293b;
+}
+
+.test-correct-count {
+  margin-top: 6px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-link);
+}
+
+.test-answers-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.test-answer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  background-color: var(--card-white);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  cursor: pointer;
+  user-select: none;
+  transition: border-color 0.15s ease, transform 0.1s ease;
+}
+
+.test-answer:hover {
+  border-color: #4ade80;
+}
+
+.test-answer[hidden] {
+  display: none;
+}
+
+/* Блокуємо прямий клік по input, щоб уникнути подвійного спрацьовування */
+.test-answer input {
+  pointer-events: none;
+  width: 18px;
+  height: 18px;
+  accent-color: #16a34a;
+  flex-shrink: 0;
+}
+
+.test-answer-num {
+  font-weight: 700;
+  color: #64748b;
+  min-width: 18px;
+}
+
+.test-result {
+  text-align: center;
+  padding: 20px 10px;
+}
+
+.test-result-title {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #475569;
+}
+
+.test-result-percent {
+  margin-left: 8px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.test-result-mark {
+  display: inline-block;
+  min-width: 140px;
+  margin: 16px auto;
+  padding: 16px 28px;
+  font-size: 2.4rem;
+  font-weight: 800;
+  color: #1e293b;
+  border: 2px solid var(--border-color);
+  border-radius: 14px;
+}
+
+.test-result-actions {
+  margin-top: 14px;
+}
+
+.test-obj {
+  margin-top: 16px;
+  text-align: center;
+}
+
+.test-obj[hidden] {
+  display: none;
+}
+
+.test-obj img {
+  max-width: 100%;
+  max-height: 380px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
