@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Задачі (JS / Py) — ІнфоКнига</title>
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+  <main class="page-wrapper">
+    <nav class="top-nav">
+      <a class="back-link" href="index.html">← На головну</a>
+    </nav>
+
+    <div class="task-content">
+      <header class="task-header">
+        <button type="button" class="task-button" id="btnPrev" aria-label="Попередня задача">◄</button>
+        <select id="listBox" aria-label="Вибір задачі"></select>
+        <button type="button" class="task-button" id="btnNext" aria-label="Наступна задача">►</button>
+      </header>
+
+      <div class="task-main">
+        <div class="task-text">
+          <span class="task-number" id="taskNumber"></span>
+          <span id="taskText"></span>
+        </div>
+        <div id="taskHint" class="task-hint"></div>
+        <div class="task-container" id="taskImageWrapper">
+          <img id="taskImage" alt="Ілюстрація до умови">
+        </div>
+      </div>
+
+      <div class="task-tests" id="taskTestsWrapper">
+        <table id="taskTests"></table>
+      </div>
+
+      <div id="taskSolveTitle" class="task-solve-title">
+        <label><input type="checkbox" id="taskIsSolve"> Показати розв'язок</label>
+      </div>
+
+      <div id="taskSolve" class="task-solve">
+        <!-- Сюди підвантажується текстовий розв'язок, якщо є поле solve -->
+        <div class="solve-code-wrapper" id="solveCodeWrapper">
+          <pre><code id="taskSolveCode" class="language-python"></code></pre>
+        </div>
+        <!-- Або скриншот, якщо поля solve немає -->
+        <div class="task-solve-container" id="solveImageWrapper">
+          <img id="taskSolveImage" alt="Розв'язок задачі">
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Підключаємо файл із базою задач -->
+  <script src="js/python-tasks.js"></script>
+  <script src="js/nav-helper.js"></script>
+
+  <script>
+    const myList = document.getElementById('listBox');
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+    const myNumber = document.getElementById('taskNumber');
+    const myText = document.getElementById('taskText');
+    const myHint = document.getElementById('taskHint');
+    const myImageWrapper = document.getElementById('taskImageWrapper');
+    const myImage = document.getElementById('taskImage');
+    const myTestsWrapper = document.getElementById('taskTestsWrapper');
+    const myTests = document.getElementById('taskTests');
+    const mySolveTitle = document.getElementById('taskSolveTitle');
+    const myIsSolve = document.getElementById('taskIsSolve');
+    const mySolve = document.getElementById('taskSolve');
+    const solveCodeWrapper = document.getElementById('solveCodeWrapper');
+    const mySolveCode = document.getElementById('taskSolveCode');
+    const solveImageWrapper = document.getElementById('solveImageWrapper');
+    const mySolveImage = document.getElementById('taskSolveImage');
+
+    let currentIdx = 0;
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function formatValue(val) {
+      if (val === undefined || val === null) return '';
+      const text = Array.isArray(val) ? `[${val.join(' ')}]` : String(val);
+      return escapeHtml(text);
+    }
+
+    function init() {
+      if (typeof tasks === 'undefined' || !Array.isArray(tasks) || tasks.length === 0) return;
+
+      myList.innerHTML = tasks.map((task, i) => {
+        let sign = '';
+        if (task.notSolve) sign = ' *';
+        if (!task.text || task.notView) sign = ' —';
+        const title = task.name ? `${i + 1}. ${task.name}` : `Задача ${i + 1}`;
+        return `<option value="${i}">${title}${sign}</option>`;
+      }).join('');
+
+      initPageNav({
+        listEl: myList,
+        prevBtn: btnPrev,
+        nextBtn: btnNext,
+        totalItems: tasks.length,
+        onSelect: (idx) => showItem(idx)
+      });
+    }
+
+    // Підсвічування синтаксису Python (спочатку токенізація, потім екранування HTML)
+    function highlightPython(code) {
+      const tokenRegex = /(#.*$)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|\b(if|elif|else|for|while|in|not|and|or|True|False|None|def|return|import|from|as|break|continue)\b|\b(print|input|int|float|str|len|range|list|round|abs|min|max|sum|sorted)\b|\b(\d+(?:\.\d+)?)\b|([^#"'a-zA-Z0-9_]+|[a-zA-Z_]\w*)/gm;
+
+      return code.replace(tokenRegex, (match, comment, str, kw, fn, num, other) => {
+        if (comment) return `<span class="py-com">${escapeHtml(comment)}</span>`;
+        if (str) return `<span class="py-str">${escapeHtml(str)}</span>`;
+        if (kw) return `<span class="py-kw">${kw}</span>`;
+        if (fn) return `<span class="py-fn">${fn}</span>`;
+        if (num) return `<span class="py-num">${num}</span>`;
+        return escapeHtml(match);
+      });
+    }
+
+    function viewSolve() {
+      if (!myIsSolve.checked) {
+        mySolve.style.display = 'none';
+        mySolveImage.removeAttribute('src');
+        mySolveCode.textContent = '';
+        return;
+      }
+
+      const task = tasks[currentIdx];
+      mySolve.style.display = 'block';
+
+      if (typeof task.solve === 'string' && task.solve.trim() !== '') {
+        solveImageWrapper.style.display = 'none';
+        mySolveImage.removeAttribute('src');
+        solveCodeWrapper.style.display = 'block';
+        mySolveCode.innerHTML = highlightPython(task.solve.trim());
+      } else {
+        solveCodeWrapper.style.display = 'none';
+        mySolveCode.textContent = '';
+        solveImageWrapper.style.display = 'block';
+        mySolveImage.src = `media/python/${currentIdx + 1}.png`;
+      }
+    }
+
+    function showItem(num) {
+      if (tasks.length === 0) return;
+      currentIdx = Math.max(0, Math.min(num, tasks.length - 1));
+
+      const task = tasks[currentIdx];
+
+      myNumber.innerHTML = `№&nbsp;${currentIdx + 1}.`;
+
+      // Скидаємо стан розв'язку при переході на нову задачу
+      myIsSolve.checked = false;
+      mySolve.style.display = 'none';
+      mySolveImage.removeAttribute('src');
+      mySolveCode.textContent = '';
+
+      if (task.notView) {
+        myText.innerHTML = 'Приховано!';
+        myHint.style.display = 'none';
+        myImage.removeAttribute('src');
+        myImageWrapper.style.display = 'none';
+        myTestsWrapper.style.display = 'none';
+        mySolveTitle.style.display = 'none';
+        return;
+      }
+
+      myText.innerHTML = task.text ?? 'Порожньо :(';
+
+      if (!task.hint) {
+        myHint.style.display = 'none';
+      } else {
+        myHint.innerHTML = `Підказка: ${task.hint}`;
+        myHint.style.display = 'block';
+      }
+
+      if (task.img) {
+        myImage.src = `media/python/${currentIdx + 1}+.png`;
+        myImageWrapper.style.display = 'block';
+      } else {
+        myImage.removeAttribute('src');
+        myImageWrapper.style.display = 'none';
+      }
+
+      // Рендер таблиці тестів лише якщо вони є
+      if (Array.isArray(task.tests) && task.tests.length > 0 && task.tests[0].length > 0) {
+        const inCount = task.inCount ?? 0;
+        let tableHtml = '<tr class="row-0"><td>Задано:</td><td></td><td>Виведіть:</td></tr>';
+
+        for (let i = 0; i < task.tests.length; i++) {
+          const rowClass = i === 0 ? 'row-1' : 'row-2';
+          tableHtml += `<tr class="${rowClass}"><td>`;
+          for (let j = 0; j < inCount; j++) {
+            tableHtml += `<p>${formatValue(task.tests[i][j])}</p>`;
+          }
+          tableHtml += '</td><td class="arrow-cell">==></td><td>';
+          for (let j = inCount; j < task.tests[i].length; j++) {
+            tableHtml += `<p>${formatValue(task.tests[i][j])}</p>`;
+          }
+          tableHtml += '</td></tr>';
+        }
+
+        myTests.innerHTML = tableHtml;
+        myTestsWrapper.style.display = 'block';
+      } else {
+        myTests.innerHTML = '';
+        myTestsWrapper.style.display = 'none';
+      }
+
+      mySolveTitle.style.display = task.notSolve ? 'none' : 'block';
+    }
+
+    myIsSolve.addEventListener('change', viewSolve);
+    solveCodeWrapper.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    init();
+  </script>
+
+</body>
+
+</html>

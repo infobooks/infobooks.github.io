@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Задачі (Scratch) — ІнфоКнига</title>
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+  <main class="page-wrapper">
+    <nav class="top-nav">
+      <a class="back-link" href="index.html">← На головну</a>
+    </nav>
+
+    <div class="task-content">
+      <header class="task-header">
+        <button type="button" class="task-button" id="btnPrev" aria-label="Попередня задача">◄</button>
+        <select id="listBox" aria-label="Вибір задачі"></select>
+        <button type="button" class="task-button" id="btnNext" aria-label="Наступна задача">►</button>
+      </header>
+
+      <div class="task-title">
+        <span class="task-number" id="taskNumber"></span><span id="taskName"></span>
+      </div>
+
+      <div class="task-obj" id="taskVideoWrapper">
+        <video id="taskVideo" controls preload="metadata"></video>
+      </div>
+
+      <div class="task-text" id="taskText"></div>
+
+      <div id="taskSolveTitle" class="task-solve-title">
+        <label><input type="checkbox" id="taskIsSolve"> Показати розв'язок</label>
+      </div>
+
+      <div id="taskSolve" class="task-solve">
+        <div class="task-solve-container">
+          <img id="taskSolveImage" alt="Скрипт розв'язку Scratch">
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Підключаємо базу задач -->
+  <script src="js/scratch-tasks.js"></script>
+  <script src="js/nav-helper.js"></script>
+
+  <script>
+    const SCRATCH_FOLDER = 'media/scratch/';
+
+    const myList = document.getElementById('listBox');
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+    const myNumber = document.getElementById('taskNumber');
+    const myName = document.getElementById('taskName');
+    const myVideoWrapper = document.getElementById('taskVideoWrapper');
+    const myVideo = document.getElementById('taskVideo');
+    const myText = document.getElementById('taskText');
+    const mySolveTitle = document.getElementById('taskSolveTitle');
+    const myIsSolve = document.getElementById('taskIsSolve');
+    const mySolve = document.getElementById('taskSolve');
+    const mySolveImage = document.getElementById('taskSolveImage');
+
+    let currentIdx = 0;
+
+    function init() {
+      if (typeof tasks === 'undefined' || !Array.isArray(tasks) || tasks.length === 0) return;
+
+      myList.innerHTML = tasks
+        .map((task, idx) => `<option value="${idx}">${idx + 1}. ${task.name}</option>`)
+        .join('');
+
+      initPageNav({
+        listEl: myList,
+        prevBtn: btnPrev,
+        nextBtn: btnNext,
+        totalItems: tasks.length,
+        onSelect: (idx) => showItem(idx)
+      });
+    }
+
+    function viewSolve() {
+      if (myIsSolve.checked) {
+        const fileName = encodeURIComponent(tasks[currentIdx].name);
+        mySolveImage.src = `${SCRATCH_FOLDER}${fileName}.png`;
+        mySolve.style.display = 'block';
+      } else {
+        mySolveImage.removeAttribute('src');
+        mySolve.style.display = 'none';
+      }
+    }
+
+    function showItem(num) {
+      if (tasks.length === 0) return;
+      currentIdx = Math.max(0, Math.min(num, tasks.length - 1));
+
+      const task = tasks[currentIdx];
+
+      myNumber.innerHTML = `№&nbsp;${currentIdx + 1}.`;
+      myName.textContent = task.name ?? '-';
+
+      myVideo.pause();
+      myIsSolve.checked = false;
+      mySolveImage.removeAttribute('src');
+      mySolve.style.display = 'none';
+
+      if (task.noView) {
+        myVideo.removeAttribute('src');
+        myVideo.load();
+        myVideoWrapper.style.display = 'none';
+        myText.innerHTML = 'Приховано!';
+        myText.style.display = 'block';
+        mySolveTitle.style.display = 'none';
+        return;
+      }
+
+      const fileName = encodeURIComponent(task.name);
+      myVideo.src = `${SCRATCH_FOLDER}${fileName}.mp4`;
+      myVideoWrapper.style.display = 'block';
+
+      if (typeof task.text === 'string' && task.text.trim() !== '') {
+        myText.innerHTML = task.text;
+        myText.style.display = 'block';
+      } else {
+        myText.innerHTML = '';
+        myText.style.display = 'none';
+      }
+
+      mySolveTitle.style.display = task.solve ? 'block' : 'none';
+    }
+
+    myIsSolve.addEventListener('change', viewSolve);
+
+    init();
+  </script>
+
+</body>
+
+</html>

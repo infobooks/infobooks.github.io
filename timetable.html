@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Розклад уроків — ІнфоКнига</title>
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body onload="Start()">
+  <div class="page-wrapper">
+    <nav class="top-nav top-nav--split">
+      <a class="back-link" href="index.html">← На головну</a>
+      <button type="button" class="back-link now-btn" onclick="goNow()">🕒 Зараз</button>
+    </nav>
+
+    <main class="task-content">
+      <div class="task-header sticky-header">
+        <button type="button" class="task-button" onclick="HTMLFilter(listBox.selectedIndex - 1)"
+          aria-label="Попередній">◄</button>
+        <select id="listBox" onchange="HTMLFilter(this.selectedIndex)"></select>
+        <button type="button" class="task-button" onclick="HTMLFilter(listBox.selectedIndex + 1)"
+          aria-label="Наступний">►</button>
+      </div>
+
+      <div class="tt-table-wrap">
+        <table id="ttData" class="tt-data" ontouchstart="touchStart(event)"
+          ontouchend="touchEnd(listBox.selectedIndex, event)"></table>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/timetable-data.js"></script>
+  <script src="js/timetable.js"></script>
+</body>
+
+</html>

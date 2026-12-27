@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Роботи учнів — ІнфоКнига</title>
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+  <main class="page-wrapper">
+    <nav class="top-nav">
+      <a class="back-link" href="index.html">← На головну</a>
+    </nav>
+
+    <div class="task-content">
+      <header class="task-header">
+        <button type="button" class="task-button" id="btnPrev" aria-label="Попередня добірка">◄</button>
+        <select id="listBox" aria-label="Вибір добірки робіт"></select>
+        <button type="button" class="task-button" id="btnNext" aria-label="Наступна добірка">►</button>
+      </header>
+
+      <div class="task-title">
+        <span class="task-number" id="taskNumber"></span><span id="taskName"></span>
+      </div>
+
+      <div class="task-obj" id="taskImageWrapper">
+        <img id="taskImage" alt="Зразок завдання">
+      </div>
+
+      <div class="task-text" id="taskText"></div>
+
+      <div class="solve-title" id="solveTitle">Приклади виконання</div>
+      <div class="task-solves" id="taskSolves"></div>
+    </div>
+  </main>
+
+  <script src="js/nav-helper.js"></script>
+
+  <script>
+    const tasks = [
+      { name: '6-В. Червона книга', solveCount: 30 },
+      { name: '6-Б. Частини мови', solveCount: 6 },
+      { name: '5-А. Про себе', solveCount: 20 },
+      { name: '5-В. Космічна подорож', type: 'v', solveCount: 10 },
+      { name: '8-Б. Лічилка', type: 'v', solveCount: 11 },
+      { name: '8-А. Обмін валют', type: 'h', solveCount: 4 },
+      { name: '8-Д. Мій розклад', type: 'h', solveCount: 8 },
+      { name: '9-А. 3D-стадіон', solveCount: 7 },
+      { name: '6-Б. Море', solveCount: 8 },
+      { name: '6-А. Море', solveCount: 9 },
+      { name: '6-Б. На кухні', solveCount: 18 },
+      { name: '5-В. Про себе', solveCount: 9 }
+    ];
+
+    const myList = document.getElementById('listBox');
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+    const myNumber = document.getElementById('taskNumber');
+    const myName = document.getElementById('taskName');
+    const myImageWrapper = document.getElementById('taskImageWrapper');
+    const myImage = document.getElementById('taskImage');
+    const myText = document.getElementById('taskText');
+    const solveTitle = document.getElementById('solveTitle');
+    const mySolves = document.getElementById('taskSolves');
+
+    let currentIdx = 0;
+
+    function init() {
+      if (typeof tasks === 'undefined' || !Array.isArray(tasks) || tasks.length === 0) return;
+
+      myList.innerHTML = tasks
+        .map((task, idx) => `<option value="${idx}">${idx + 1}. ${task.name}</option>`)
+        .join('');
+
+      initPageNav({
+        listEl: myList,
+        prevBtn: btnPrev,
+        nextBtn: btnNext,
+        totalItems: tasks.length,
+        onSelect: (idx) => showItem(idx)
+      });
+    }
+
+    function loadData(folder, type, count) {
+      if (type === 'i') {
+        for (let i = 1; i <= count; i++) {
+          const img = document.createElement('img');
+          img.src = `${folder}${i}.png`;
+          img.alt = `Робота учня ${i}`;
+          img.loading = 'lazy';
+          const div = document.createElement('div');
+          div.className = 'task-obj';
+          div.appendChild(img);
+          mySolves.appendChild(div);
+        }
+        return;
+      }
+
+      if (type === 'v') {
+        for (let i = 1; i <= count; i++) {
+          const video = document.createElement('video');
+          video.src = `${folder}${i}.mp4`;
+          video.controls = true;
+          video.playsInline = true;
+          video.preload = 'metadata';
+          const div = document.createElement('div');
+          div.className = 'task-obj';
+          div.appendChild(video);
+          mySolves.appendChild(div);
+        }
+        return;
+      }
+
+      if (type === 'h') {
+        const div = document.createElement('div');
+        div.className = 'solve-links';
+        for (let i = 1; i <= count; i++) {
+          const a = document.createElement('a');
+          a.className = 'solve-link-btn';
+          a.href = `${folder}${i}.html`;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.textContent = `Переглянути — ${i}`;
+          div.appendChild(a);
+        }
+        mySolves.appendChild(div);
+      }
+    }
+
+    function showItem(num) {
+      const WORKS_FOLDER = 'media/works/';
+      const TASK_FNAME = '0.png';
+
+      if (tasks.length === 0) return;
+      currentIdx = Math.max(0, Math.min(num, tasks.length - 1));
+
+      const task = tasks[currentIdx];
+      const folder = `${WORKS_FOLDER}${currentIdx + 1}/`;
+
+      myNumber.innerHTML = `№&nbsp;${currentIdx + 1}.`;
+      myName.textContent = task.name ?? '-';
+      mySolves.replaceChildren();
+
+      if (task.noView) {
+        myImage.removeAttribute('src');
+        myImageWrapper.style.display = 'none';
+        myText.innerHTML = '';
+        myText.style.display = 'none';
+        solveTitle.style.display = 'none';
+        return;
+      }
+
+      if (task.img) {
+        myImage.src = folder + TASK_FNAME;
+        myImageWrapper.style.display = 'block';
+      } else {
+        myImage.removeAttribute('src');
+        myImageWrapper.style.display = 'none';
+      }
+
+      if (task.text) {
+        myText.innerHTML = task.text;
+        myText.style.display = 'block';
+      } else {
+        myText.innerHTML = '';
+        myText.style.display = 'none';
+      }
+
+      const typeDef = (task.type === 'v' || task.type === 'h') ? task.type : 'i';
+      if (task.solveCount > 0) {
+        solveTitle.style.display = 'block';
+        loadData(folder, typeDef, task.solveCount);
+      } else {
+        solveTitle.style.display = 'none';
+      }
+    }
+
+    init();
+  </script>
+
+</body>
+
+</html>

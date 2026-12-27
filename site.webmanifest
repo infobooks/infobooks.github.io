@@ -1,0 +1,14 @@
+{
+  "name": "ІнфоКнига",
+  "short_name": "ІнфоКнига",
+  "icons": [
+    {
+      "src": "icons/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "theme_color": "#86efac",
+  "background_color": "#f5f4e5",
+  "display": "standalone"
+}
