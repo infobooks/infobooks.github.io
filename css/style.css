@@ -351,10 +351,11 @@ select {
 /* =========================================
    6. Таблиця тестів та код розв'язку (python, scratch)
    ========================================= */
-..task-tests {
+.task-tests {
   margin-top: 12px;
   padding: 12px;
-  background-color: #fefce8; /* трохи насиченіший кремовий замість #fffff0 */
+  background-color: #fefce8;
+  /* трохи насиченіший кремовий замість #fffff0 */
   border: 1px solid #cbd5e1;
   border-radius: 8px;
   overflow-x: auto;
@@ -367,8 +368,10 @@ select {
   /* Додаємо чіткіші мобільні моноширинні шрифти перед Courier New */
   font-family: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'Courier New', monospace;
   font-size: 0.9rem;
-  font-weight: 500; /* робить тонкий мобільний шрифт візуально щільнішим */
-  color: #0f172a;   /* глибокий темно-синій/майже чорний замість успадкованого #2d3748 */
+  font-weight: 500;
+  /* робить тонкий мобільний шрифт візуально щільнішим */
+  color: #0f172a;
+  /* глибокий темно-синій/майже чорний замість успадкованого #2d3748 */
   line-height: 1.45;
   border-collapse: collapse;
   -webkit-font-smoothing: antialiased;
@@ -392,9 +395,11 @@ select {
 }
 
 .row-1 td {
-  border: 1px solid #94a3b8; /* контрастніша рамка замість #cbd5e1 */
+  border: 1px solid #94a3b8;
+  /* контрастніша рамка замість #cbd5e1 */
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-  background-color: #e2e8f0; /* виразніший сірий фон заголовків */
+  background-color: #e2e8f0;
+  /* виразніший сірий фон заголовків */
   color: #0f172a;
   font-weight: 700;
 }
@@ -409,7 +414,8 @@ select {
   text-align: center !important;
   text-indent: 0 !important;
   font-weight: 700;
-  color: #334155; /* темніша стрілка замість #64748b */
+  color: #334155;
+  /* темніша стрілка замість #64748b */
   width: 48px;
 }
 
@@ -458,7 +464,8 @@ input[type="checkbox"] {
   margin: 0;
   padding: 14px 16px;
   background-color: #1e1e1e;
-  color: #9cdcfe; /* стандартний колір змінних у VS Code Dark+ */
+  color: #9cdcfe;
+  /* стандартний колір змінних у VS Code Dark+ */
   font-family: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'Courier New', monospace;
   font-size: 0.94rem;
   font-weight: 500;
@@ -476,24 +483,29 @@ input[type="checkbox"] {
 }
 
 .py-kw {
-  color: #c586c0; /* фіолетово-рожевий для ключових слів (if, for, def, return) */
+  color: #c586c0;
+  /* фіолетово-рожевий для ключових слів (if, for, def, return) */
   font-weight: 600;
 }
 
 .py-fn {
-  color: #dcdcaa; /* світло-жовтий для функцій (print, input, range) */
+  color: #dcdcaa;
+  /* світло-жовтий для функцій (print, input, range) */
 }
 
 .py-str {
-  color: #ce9178; /* теракотовий для рядків */
+  color: #ce9178;
+  /* теракотовий для рядків */
 }
 
 .py-num {
-  color: #b5cea8; /* світло-зелений для чисел */
+  color: #b5cea8;
+  /* світло-зелений для чисел */
 }
 
 .py-com {
-  color: #6a9955; /* оливково-зелений для коментарів */
+  color: #6a9955;
+  /* оливково-зелений для коментарів */
   font-style: italic;
 }
 
@@ -728,6 +740,69 @@ input[type="checkbox"] {
 .now-btn:hover {
   background-color: var(--header-bg);
   border-color: #22c55e;
+}
+
+/* Адаптація розкладу для вузьких екранів (360px) зі спливаючою підказкою */
+@media screen and (max-width: 480px) {
+  body {
+    padding: 12px 8px;
+  }
+
+  .task-content {
+    padding: 12px 8px;
+  }
+
+  .tt-data {
+    font-size: 0.82rem;
+    line-height: 1.3;
+  }
+
+  .tt-data td {
+    padding: 6px 4px;
+  }
+
+  .tt-day,
+  .tt-grp,
+  .tt-kab,
+  .tt-sub {
+    min-width: auto;
+    width: 1%;
+    white-space: nowrap;
+  }
+
+  .tt-tch {
+    width: auto;
+    max-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+}
+
+/* Стиль спливаючої підказки */
+.tt-tooltip {
+  position: fixed;
+  z-index: 100;
+  max-width: 280px;
+  padding: 8px 12px;
+  background-color: #1e293b;
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1.4;
+  border-radius: 8px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.tt-tooltip.is-visible {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 /* =========================================
