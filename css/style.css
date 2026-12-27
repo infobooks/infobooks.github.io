@@ -351,11 +351,11 @@ select {
 /* =========================================
    6. Таблиця тестів та код розв'язку (python, scratch)
    ========================================= */
-.task-tests {
+..task-tests {
   margin-top: 12px;
   padding: 12px;
-  background-color: #fffff0;
-  border: 1px solid #e2e8f0;
+  background-color: #fefce8; /* трохи насиченіший кремовий замість #fffff0 */
+  border: 1px solid #cbd5e1;
   border-radius: 8px;
   overflow-x: auto;
 }
@@ -364,10 +364,14 @@ select {
   margin: 0 auto;
   width: 100%;
   max-width: 640px;
-  font-family: 'Consolas', 'Courier New', monospace;
-  font-size: 0.88rem;
-  line-height: 1.4;
+  /* Додаємо чіткіші мобільні моноширинні шрифти перед Courier New */
+  font-family: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'Courier New', monospace;
+  font-size: 0.9rem;
+  font-weight: 500; /* робить тонкий мобільний шрифт візуально щільнішим */
+  color: #0f172a;   /* глибокий темно-синій/майже чорний замість успадкованого #2d3748 */
+  line-height: 1.45;
   border-collapse: collapse;
+  -webkit-font-smoothing: antialiased;
 }
 
 .task-tests td {
@@ -383,27 +387,29 @@ select {
   text-align: center;
   font-weight: 700;
   text-indent: 0;
-  color: #1e293b;
+  color: #0f172a;
   padding-bottom: 10px;
 }
 
 .row-1 td {
-  border: 1px solid var(--border-color);
+  border: 1px solid #94a3b8; /* контрастніша рамка замість #cbd5e1 */
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-  background-color: #f1f5f9;
-  font-weight: 600;
+  background-color: #e2e8f0; /* виразніший сірий фон заголовків */
+  color: #0f172a;
+  font-weight: 700;
 }
 
 .row-2 td {
-  border: 1px solid var(--border-color);
+  border: 1px solid #94a3b8;
   background-color: var(--card-white);
+  color: #0f172a;
 }
 
 .arrow-cell {
   text-align: center !important;
   text-indent: 0 !important;
-  font-weight: bold;
-  color: #64748b;
+  font-weight: 700;
+  color: #334155; /* темніша стрілка замість #64748b */
   width: 48px;
 }
 
@@ -437,27 +443,30 @@ input[type="checkbox"] {
   cursor: pointer;
 }
 
-/* Блок текстового коду Python (тема VS Code Light+) */
+/* Блок текстового коду Python (тема VS Code Dark+) */
 .solve-code-wrapper {
   margin: 14px auto 4px;
   text-align: left;
-  border: 1px solid var(--border-color);
+  background-color: #1e1e1e;
+  border: 1px solid #334155;
   border-radius: 8px;
   overflow: hidden;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
 }
 
 .solve-code-wrapper pre {
   margin: 0;
   padding: 14px 16px;
-  background-color: #ffffff;
-  color: #001080;
-  font-family: 'Consolas', 'Courier New', monospace;
+  background-color: #1e1e1e;
+  color: #9cdcfe; /* стандартний колір змінних у VS Code Dark+ */
+  font-family: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'Courier New', monospace;
   font-size: 0.94rem;
+  font-weight: 500;
   line-height: 1.5;
   overflow-x: auto;
   -webkit-user-select: none;
   user-select: none;
+  -webkit-font-smoothing: antialiased;
 }
 
 .solve-code-wrapper code {
@@ -467,24 +476,24 @@ input[type="checkbox"] {
 }
 
 .py-kw {
-  color: #af00db;
+  color: #c586c0; /* фіолетово-рожевий для ключових слів (if, for, def, return) */
   font-weight: 600;
 }
 
 .py-fn {
-  color: #795e26;
+  color: #dcdcaa; /* світло-жовтий для функцій (print, input, range) */
 }
 
 .py-str {
-  color: #a31515;
+  color: #ce9178; /* теракотовий для рядків */
 }
 
 .py-num {
-  color: #098658;
+  color: #b5cea8; /* світло-зелений для чисел */
 }
 
 .py-com {
-  color: #008000;
+  color: #6a9955; /* оливково-зелений для коментарів */
   font-style: italic;
 }
 
