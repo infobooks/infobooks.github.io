@@ -365,7 +365,7 @@ select {
   margin: 0 auto;
   width: 100%;
   max-width: 640px;
-  font-family: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'Courier New', monospace;
+  font-family: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'Courier New', 'Roboto Mono', monospace;
   font-size: 0.92rem;
   font-weight: 600;
   /* 600 замість 500, щоб мобільний браузер гарантовано взяв напівжирне накреслення */
@@ -464,7 +464,7 @@ input[type="checkbox"] {
   padding: 14px 16px;
   background-color: #1e1e1e;
   color: #a8e1ff; /* трохи яскравіший блакитний замість #9cdcfe */
-  font-family: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'Courier New', monospace;
+  font-family: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'Courier New', 'Roboto Mono', monospace;
   font-size: 0.95rem;
   font-weight: 600; /* 600 замість 500 для чіткості на смартфонах */
   line-height: 1.5;
