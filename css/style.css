@@ -365,16 +365,15 @@ select {
   margin: 0 auto;
   width: 100%;
   max-width: 640px;
-  /* Додаємо чіткіші мобільні моноширинні шрифти перед Courier New */
   font-family: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'Courier New', monospace;
-  font-size: 0.9rem;
-  font-weight: 500;
-  /* робить тонкий мобільний шрифт візуально щільнішим */
-  color: #0f172a;
-  /* глибокий темно-синій/майже чорний замість успадкованого #2d3748 */
+  font-size: 0.92rem;
+  font-weight: 600;
+  /* 600 замість 500, щоб мобільний браузер гарантовано взяв напівжирне накреслення */
+  color: #000000;
+  /* чистий чорний для максимального контрасту */
   line-height: 1.45;
   border-collapse: collapse;
-  -webkit-font-smoothing: antialiased;
+  /* прибираємо -webkit-font-smoothing: antialiased, бо на мобільних він робить шрифт тоншим */
 }
 
 .task-tests td {
@@ -464,16 +463,15 @@ input[type="checkbox"] {
   margin: 0;
   padding: 14px 16px;
   background-color: #1e1e1e;
-  color: #9cdcfe;
-  /* стандартний колір змінних у VS Code Dark+ */
+  color: #a8e1ff; /* трохи яскравіший блакитний замість #9cdcfe */
   font-family: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'Courier New', monospace;
-  font-size: 0.94rem;
-  font-weight: 500;
+  font-size: 0.95rem;
+  font-weight: 600; /* 600 замість 500 для чіткості на смартфонах */
   line-height: 1.5;
   overflow-x: auto;
   -webkit-user-select: none;
   user-select: none;
-  -webkit-font-smoothing: antialiased;
+  /* -webkit-font-smoothing: antialiased видалено, щоб не витоншувати текст */
 }
 
 .solve-code-wrapper code {
@@ -483,29 +481,24 @@ input[type="checkbox"] {
 }
 
 .py-kw {
-  color: #c586c0;
-  /* фіолетово-рожевий для ключових слів (if, for, def, return) */
-  font-weight: 600;
+  color: #d896d3; /* яскравіший фіолетово-рожевий */
+  font-weight: 700;
 }
 
 .py-fn {
-  color: #dcdcaa;
-  /* світло-жовтий для функцій (print, input, range) */
+  color: #ececa8; /* яскравіший жовтий */
 }
 
 .py-str {
-  color: #ce9178;
-  /* теракотовий для рядків */
+  color: #e2a288; /* яскравіший теракотовий */
 }
 
 .py-num {
-  color: #b5cea8;
-  /* світло-зелений для чисел */
+  color: #c5e0b8; /* яскравіший зелений */
 }
 
 .py-com {
-  color: #6a9955;
-  /* оливково-зелений для коментарів */
+  color: #7eb366; /* контрастніший зелений для коментарів */
   font-style: italic;
 }
 
@@ -671,6 +664,9 @@ input[type="checkbox"] {
   max-width: 170px;
   color: #475569;
   font-size: 0.9rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .tt-sub {
@@ -740,69 +736,6 @@ input[type="checkbox"] {
 .now-btn:hover {
   background-color: var(--header-bg);
   border-color: #22c55e;
-}
-
-/* Адаптація розкладу для вузьких екранів (360px) зі спливаючою підказкою */
-@media screen and (max-width: 480px) {
-  body {
-    padding: 12px 8px;
-  }
-
-  .task-content {
-    padding: 12px 8px;
-  }
-
-  .tt-data {
-    font-size: 0.82rem;
-    line-height: 1.3;
-  }
-
-  .tt-data td {
-    padding: 6px 4px;
-  }
-
-  .tt-day,
-  .tt-grp,
-  .tt-kab,
-  .tt-sub {
-    min-width: auto;
-    width: 1%;
-    white-space: nowrap;
-  }
-
-  .tt-tch {
-    width: auto;
-    max-width: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    font-size: 0.8rem;
-    cursor: pointer;
-  }
-}
-
-/* Стиль спливаючої підказки */
-.tt-tooltip {
-  position: fixed;
-  z-index: 100;
-  max-width: 280px;
-  padding: 8px 12px;
-  background-color: #1e293b;
-  color: #ffffff;
-  font-size: 0.85rem;
-  font-weight: 500;
-  line-height: 1.4;
-  border-radius: 8px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
-  pointer-events: none;
-  opacity: 0;
-  transform: translateY(4px);
-  transition: opacity 0.15s ease, transform 0.15s ease;
-}
-
-.tt-tooltip.is-visible {
-  opacity: 1;
-  transform: translateY(0);
 }
 
 /* =========================================
