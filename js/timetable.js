@@ -39,8 +39,6 @@ let a = [];
 let selList = [];
 let activeCol = '';
 let currTime = shift;
-let startX = 0;
-let startY = 0;
 
 /* =========================================
    Допоміжні функції часу, перевірок та сортування
@@ -199,7 +197,7 @@ function hasConflict(col, row, prev) {
 
   // Спільна перевірка для вчителя та звичайного кабінету
   if (row.chZn !== 1 || prev.chZn !== -1) return true;
-  if (row.chZn === 1 && prev.chZn === -1 && row.sub === prev.sub && row.grp === prev.grp) {
+  if (row.sub === prev.sub && row.grp === prev.grp) {
     return (col === 'tch') ? (row.kab === prev.kab) : (row.tch === prev.tch);
   }
   return false;
@@ -384,82 +382,6 @@ function scrollToCurrentLesson() {
     }
   }
 }
-
-function touchStart(e) {
-  const ev = e || window.event;
-  if (!ev.touches || ev.touches.length !== 1) return;
-  startX = ev.touches[0].clientX;
-  startY = ev.touches[0].clientY;
-}
-
-function touchEnd(n, e) {
-  const ev = e || window.event;
-  if (!ev.changedTouches || ev.changedTouches.length !== 1) return;
-  const dX = ev.changedTouches[0].clientX - startX;
-  const dY = ev.changedTouches[0].clientY - startY;
-  if (Math.abs(dX) > 50 && Math.abs(dX) > Math.abs(dY)) {
-    HTMLFilter(dX > 0 ? n - 1 : n + 1);
-  }
-}
-
-document.addEventListener('keydown', (e) => {
-  const listBox = document.getElementById('listBox');
-  if (!listBox || document.activeElement === listBox) return;
-
-  if (e.key === 'ArrowLeft') HTMLFilter(listBox.selectedIndex - 1);
-  if (e.key === 'ArrowRight') HTMLFilter(listBox.selectedIndex + 1);
-});
-
-(() => {
-  const tip = document.createElement('div');
-  tip.className = 'tt-tooltip';
-  document.body.appendChild(tip);
-
-  let activeCell = null;
-
-  const hideTip = () => {
-    tip.classList.remove('is-visible');
-    activeCell = null;
-  };
-
-  document.addEventListener('click', (e) => {
-    const cell = e.target.closest('.tt-tch');
-
-    // Ховаємо підказку, якщо клікнули повз або повторно по тій самій клітинці
-    if (!cell || cell === activeCell) {
-      hideTip();
-      return;
-    }
-
-    // Показуємо підказку лише тоді, коли текст реально обрізався
-    if (cell.scrollWidth <= cell.clientWidth) {
-      hideTip();
-      return;
-    }
-
-    activeCell = cell;
-    tip.textContent = cell.textContent.trim();
-    tip.classList.add('is-visible');
-
-    // Позиціонуємо підказку над клітинкою (або під нею, якщо зверху мало місця)
-    const rect = cell.getBoundingClientRect();
-    const tipRect = tip.getBoundingClientRect();
-
-    let left = rect.left + (rect.width - tipRect.width) / 2;
-    left = Math.max(10, Math.min(left, window.innerWidth - tipRect.width - 10));
-
-    let top = rect.top - tipRect.height - 8;
-    if (top < 10) {
-      top = rect.bottom + 8;
-    }
-
-    tip.style.left = `${left}px`;
-    tip.style.top = `${top}px`;
-  });
-
-  // Автоматично ховаємо підказку при прокручуванні сторінки
-  window.addEventListener('scroll', hideTip, { passive: true });
-})();
 
 /* =========================================
    Ініціалізація при завантаженні сторінки
