@@ -630,48 +630,50 @@ input[type="checkbox"] {
 }
 
 .tt-data td {
-  padding: 8px 6px;
+  padding: 8px 5px; /* трохи компактніші бічні відступи для телефонів */
   border-top: 1px solid var(--border-color);
   vertical-align: middle;
 }
 
-.tt-data tr:first-child td {
-  border-top: none;
+/* Короткі колонки ніколи не переносяться і займають рівно стільки місця, скільки треба тексту */
+.tt-day,
+.tt-grp,
+.tt-kab {
+  white-space: nowrap;
+  width: 1%;
+  text-align: center;
+  font-weight: 700;
 }
 
 .tt-day {
-  min-width: 44px;
-  text-align: center;
-  font-weight: 700;
   color: #6b21a8;
 }
 
 .tt-grp {
-  min-width: 44px;
-  text-align: center;
-  font-weight: 700;
   color: var(--text-link);
 }
 
 .tt-kab {
-  min-width: 38px;
-  text-align: center;
   font-weight: 600;
   color: #15803d;
 }
 
+/* Предмет може переноситися на 2 рядки, якщо назва довга, але не розтягує таблицю */
+.tt-sub {
+  color: var(--text-main);
+  font-weight: 500;
+  width: 45%;
+}
+
+/* Вчитель завжди в 1 рядок і обрізається трикрапкою, віддаючи місце іншим колонкам */
 .tt-tch {
-  max-width: 170px;
+  width: 52%;
+  max-width: 0;
   color: #475569;
   font-size: 0.9rem;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.tt-sub {
-  color: var(--text-main);
-  font-weight: 500;
 }
 
 .tt--color-1 {
