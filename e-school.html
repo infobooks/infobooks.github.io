@@ -380,6 +380,13 @@
         padding: 14px;
         gap: 12px;
       }
+      .top-bar.data-loaded {
+        align-items: center;
+        text-align: center;
+      }
+      .top-bar.data-loaded .upload-box {
+        display: none;
+      }
       .upload-box {
         justify-content: center;
         padding: 10px;
@@ -497,10 +504,10 @@
 <body>
 
 <div class="container">
-  <div class="top-bar">
+  <div class="top-bar" id="topBar">
     <div>
       <h1>Аналіз успішності</h1>
-      <p class="subtitle">Джерело за замовчуванням: <code>data/school-data.json</code></p>
+      <p class="subtitle">Гімназія ім. родини Луговських</p>
     </div>
 
     <label class="upload-box" id="dropZone" for="fileInput">
@@ -537,7 +544,7 @@
         <span class="stat-value" id="statAvg">0.00</span>
       </div>
       <div class="stat-card">
-        <span class="stat-label" id="statQualLabel">Якісних учнів (усі ≥ 7)</span>
+        <span class="stat-label" id="statQualLabel">Учнів на 7-12</span>
         <span class="stat-value" id="statQual">0.0%</span>
       </div>
     </div>
@@ -552,10 +559,16 @@
               <option value="ALL">Усі класи</option>
             </select>
           </div>
-          <div class="filter-group">
+          <div class="filter-group" id="subjectFilterWrap">
             <label for="subjectFilter">Предмет:</label>
             <select id="subjectFilter">
               <option value="ALL">Усі предмети</option>
+            </select>
+          </div>
+          <div class="filter-group" id="teacherFilterWrap" style="display: none;">
+            <label for="teacherFilter">Вчитель:</label>
+            <select id="teacherFilter">
+              <option value="ALL">Усі вчителі</option>
             </select>
           </div>
         </div>
@@ -591,14 +604,18 @@
 <script>
   const DEFAULT_DATA_PATH = 'data/school-data.json';
 
+  const topBar = document.getElementById('topBar');
   const fileInput = document.getElementById('fileInput');
   const dropZone = document.getElementById('dropZone');
   const fileNameHint = document.getElementById('fileNameHint');
   const errorBox = document.getElementById('errorBox');
   const dashboard = document.getElementById('dashboard');
   const subjectFilter = document.getElementById('subjectFilter');
+  const subjectFilterWrap = document.getElementById('subjectFilterWrap');
   const classFilter = document.getElementById('classFilter');
   const classFilterWrap = document.getElementById('classFilterWrap');
+  const teacherFilter = document.getElementById('teacherFilter');
+  const teacherFilterWrap = document.getElementById('teacherFilterWrap');
   const chartFiltersSlot = document.getElementById('chartFiltersSlot');
   const tableFiltersSlot = document.getElementById('tableFiltersSlot');
   const chartCard = document.getElementById('chartCard');
@@ -615,7 +632,6 @@
   let rawData = [];
   let currentMode = 'class_avg';
 
-  // Автоматичне завантаження data/school-data.json при старті
   async function autoLoadData() {
     try {
       const response = await fetch(DEFAULT_DATA_PATH);
@@ -641,9 +657,17 @@
 
     const isTableOnlyMode = currentMode === 'excellent' || currentMode === 'attention';
     const showClassFilter = currentMode.startsWith('teacher_') || currentMode === 'school_pie' || isTableOnlyMode;
+    const showSubjectFilter = currentMode !== 'excellent' && currentMode !== 'attention';
+    const showTeacherFilter = currentMode === 'attention';
 
     classFilterWrap.style.display = showClassFilter ? 'flex' : 'none';
     if (!showClassFilter) classFilter.value = 'ALL';
+
+    subjectFilterWrap.style.display = showSubjectFilter ? 'flex' : 'none';
+    if (!showSubjectFilter) subjectFilter.value = 'ALL';
+
+    teacherFilterWrap.style.display = showTeacherFilter ? 'flex' : 'none';
+    if (!showTeacherFilter) teacherFilter.value = 'ALL';
 
     if (isTableOnlyMode) {
       chartCard.style.display = 'none';
@@ -681,6 +705,7 @@
 
   subjectFilter.addEventListener('change', () => renderAll());
   classFilter.addEventListener('change', () => renderAll());
+  teacherFilter.addEventListener('change', () => renderAll());
 
   window.addEventListener('resize', () => {
     if (rawData.length && currentMode !== 'excellent' && currentMode !== 'attention') renderAll();
@@ -690,6 +715,7 @@
     errorBox.textContent = msg;
     errorBox.style.display = 'block';
     dashboard.style.display = 'none';
+    topBar.classList.remove('data-loaded');
   }
 
   function hideError() {
@@ -715,6 +741,7 @@
 
     rawData = valid;
     fileNameHint.textContent = sourceLabel;
+    topBar.classList.add('data-loaded');
     populateFilters();
     dashboard.style.display = 'block';
     renderAll();
@@ -739,10 +766,12 @@
   function populateFilters() {
     const subjects = new Set();
     const classes = new Set();
+    const teachers = new Set();
 
     rawData.forEach(item => {
       if (item.subject) subjects.add(item.subject.trim());
       if (item.group) classes.add(item.group.trim());
+      extractTeachers(item.teacher).forEach(t => teachers.add(t));
     });
 
     const sortedSubjects = Array.from(subjects).sort((a, b) => a.localeCompare(b, 'uk'));
@@ -762,6 +791,15 @@
       opt.textContent = cls;
       classFilter.appendChild(opt);
     });
+
+    const sortedTeachers = Array.from(teachers).sort((a, b) => a.localeCompare(b, 'uk'));
+    teacherFilter.innerHTML = '<option value="ALL">Усі вчителі</option>';
+    sortedTeachers.forEach(t => {
+      const opt = document.createElement('option');
+      opt.value = t;
+      opt.textContent = t;
+      teacherFilter.appendChild(opt);
+    });
   }
 
   function extractTeachers(teacherField) {
@@ -780,6 +818,7 @@
   function renderAll() {
     const selectedSubject = subjectFilter.value;
     const selectedClass = classFilter.value;
+    const selectedTeacher = teacherFilter.value;
     const isTeacherMode = currentMode.startsWith('teacher_');
     const isSchoolPieMode = currentMode === 'school_pie';
     const isExcellentMode = currentMode === 'excellent';
@@ -787,13 +826,13 @@
     const isQualityMode = currentMode.endsWith('_qual');
 
     const filtered = rawData.filter(item => {
-      const matchSubj = selectedSubject === 'ALL' || (item.subject || '').trim() === selectedSubject;
+      const matchSubj = isExcellentMode || isAttentionMode || selectedSubject === 'ALL' || (item.subject || '').trim() === selectedSubject;
       const matchClass = !(isTeacherMode || isSchoolPieMode || isExcellentMode || isAttentionMode) || selectedClass === 'ALL' || (item.group || '').trim() === selectedClass;
       return matchSubj && matchClass;
     });
 
     if (isAttentionMode) {
-      renderAttentionMode(filtered);
+      renderAttentionMode(filtered, selectedTeacher);
       return;
     }
 
@@ -865,7 +904,7 @@
       document.getElementById('statEntities').textContent = chartData.length;
       document.getElementById('statMarks').textContent = globalCount;
       document.getElementById('statAvg').textContent = globalCount ? (globalSum / globalCount).toFixed(2) : '0.00';
-      document.getElementById('statQualLabel').textContent = 'Якісних оцінок (≥ 7)';
+      document.getElementById('statQualLabel').textContent = 'Оцінок 7-12';
       document.getElementById('statQual').textContent = globalCount ? ((globalQualMarksCount / globalCount) * 100).toFixed(1) + '%' : '0.0%';
 
     } else {
@@ -929,7 +968,7 @@
       document.getElementById('statEntities').textContent = chartData.length;
       document.getElementById('statMarks').textContent = globalCount;
       document.getElementById('statAvg').textContent = globalCount ? (globalSum / globalCount).toFixed(2) : '0.00';
-      document.getElementById('statQualLabel').textContent = 'Якісних учнів (усі ≥ 7)';
+      document.getElementById('statQualLabel').textContent = 'Учнів на 7-12';
       document.getElementById('statQual').textContent = totalPupilsAll ? ((totalQualPupilsAll / totalPupilsAll) * 100).toFixed(1) + '%' : '0.0%';
     }
 
@@ -954,7 +993,7 @@
     }
   }
 
-  function renderAttentionMode(filtered) {
+  function renderAttentionMode(filtered, selectedTeacher = 'ALL') {
     mainTable.className = 'cards-on-mobile';
 
     const pupilsMap = new Map();
@@ -985,10 +1024,10 @@
     });
 
     const totalPupils = pupilsMap.size;
-    let matchedPupilsCount = 0;
+    const matchedPupilsSet = new Set();
     const rows = [];
 
-    pupilsMap.forEach(p => {
+    pupilsMap.forEach((p, pupilKey) => {
       if (p.records.length < 2) return;
 
       const sorted = [...p.records].sort((a, b) => a.mark - b.mark);
@@ -996,23 +1035,26 @@
       const secondWorstMark = sorted[1].mark;
 
       if (getMarkLevel(worstMark) !== getMarkLevel(secondWorstMark)) {
-        matchedPupilsCount += 1;
-
         const worstRecords = sorted.filter(r => r.mark === worstMark);
         worstRecords.forEach(rec => {
           const teachers = extractTeachers(rec.teacher);
           teachers.forEach(teacherName => {
-            rows.push({
-              teacher: teacherName,
-              subject: rec.subject,
-              mark: rec.mark,
-              group: p.group,
-              pupil: p.pupil
-            });
+            if (selectedTeacher === 'ALL' || teacherName === selectedTeacher) {
+              matchedPupilsSet.add(pupilKey);
+              rows.push({
+                teacher: teacherName,
+                subject: rec.subject,
+                mark: rec.mark,
+                group: p.group,
+                pupil: p.pupil
+              });
+            }
           });
         });
       }
     });
+
+    const matchedPupilsCount = matchedPupilsSet.size;
 
     rows.sort((a, b) => {
       const teacherCmp = a.teacher.localeCompare(b.teacher, 'uk');
@@ -1032,7 +1074,7 @@
     document.getElementById('statSecondLabel').textContent = 'Записів у таблиці';
     document.getElementById('statMarks').textContent = rows.length;
     document.getElementById('statAvg').textContent = globalCount ? (globalSum / globalCount).toFixed(2) : '0.00';
-    document.getElementById('statQualLabel').textContent = 'Частка від вибірки';
+    document.getElementById('statQualLabel').textContent = 'Частка від усіх';
     document.getElementById('statQual').textContent = totalPupils ? ((matchedPupilsCount / totalPupils) * 100).toFixed(1) + '%' : '0.0%';
 
     document.getElementById('tableTitle').textContent = 'Зверніть увагу (одна оцінка тягне рівень униз)';
@@ -1120,7 +1162,7 @@
 
     document.getElementById('statEntityLabel').textContent = 'Кількість відмінників';
     document.getElementById('statEntities').textContent = excellentList.length;
-    document.getElementById('statSecondLabel').textContent = 'Всього учнів у вибірці';
+    document.getElementById('statSecondLabel').textContent = 'Всього учнів';
     document.getElementById('statMarks').textContent = totalPupils;
     document.getElementById('statAvg').textContent = globalCount ? (globalSum / globalCount).toFixed(2) : '0.00';
     document.getElementById('statQualLabel').textContent = 'Частка відмінників';
@@ -1248,7 +1290,7 @@
     document.getElementById('statSecondLabel').textContent = 'Враховано оцінок';
     document.getElementById('statMarks').textContent = globalCount;
     document.getElementById('statAvg').textContent = globalCount ? (globalSum / globalCount).toFixed(2) : '0.00';
-    document.getElementById('statQualLabel').textContent = 'Якісних учнів (усі ≥ 7)';
+    document.getElementById('statQualLabel').textContent = 'Учнів на 7-12';
     document.getElementById('statQual').textContent = totalPupils ? ((qualPupils / totalPupils) * 100).toFixed(1) + '%' : '0.0%';
 
     document.getElementById('chartTitle').textContent = 'Якісна успішність школи (розподіл учнів за рівнями)';
@@ -1280,7 +1322,6 @@
     thead.innerHTML = `
       <tr>
         <th>Рівень<br>успішності</th>
-        <th>Критерій<br>оцінювання</th>
         <th>К-сть<br>учнів</th>
         <th>Частка</th>
       </tr>
@@ -1292,7 +1333,6 @@
       const tr = document.createElement('tr');
       tr.innerHTML = `
         <td><span class="badge ${lvl.badge}">${lvl.name}</span></td>
-        <td>${lvl.desc}</td>
         <td><strong>${lvl.count}</strong></td>
         <td>${pct}%</td>
       `;
@@ -1352,10 +1392,14 @@
         const ty = cy + Math.sin(midAngle) * textR;
 
         pieCtx.fillStyle = '#ffffff';
-        pieCtx.font = 'bold 14px sans-serif';
         pieCtx.textAlign = 'center';
         pieCtx.textBaseline = 'middle';
-        pieCtx.fillText(lvl.count.toString(), tx, ty);
+
+        pieCtx.font = 'bold 14px sans-serif';
+        pieCtx.fillText(lvl.count.toString(), tx, ty - 7);
+
+        pieCtx.font = '600 11px sans-serif';
+        pieCtx.fillText(pct.toFixed(1) + '%', tx, ty + 8);
       }
 
       startAngle = endAngle;
@@ -1402,7 +1446,7 @@
           <th>Вчитель</th>
           <th>Предмети</th>
           <th>Оцінок</th>
-          <th>Оцінок ≥ 7</th>
+          <th>Оцінок 7-12</th>
           <th>Середній<br>бал</th>
           <th>Якісна<br>успішність</th>
         </tr>
@@ -1412,7 +1456,7 @@
         <tr>
           <th>Клас</th>
           <th>Всього<br>учнів</th>
-          <th>Якісних учнів<br>(усі ≥ 7)</th>
+          <th>Учнів на 7-12</th>
           <th>Оцінок</th>
           <th>Середній<br>бал</th>
           <th>Якісна<br>успішність</th>
@@ -1431,7 +1475,7 @@
           <td data-label="Вчитель"><strong>${escapeHtml(row.label)}</strong></td>
           <td data-label="Предмети">${escapeHtml(row.subjectsList.join(', '))}</td>
           <td data-label="Оцінок">${row.totalItems}</td>
-          <td data-label="Оцінок ≥ 7">${row.qualCount}</td>
+          <td data-label="Оцінок 7-12">${row.qualCount}</td>
           <td data-label="Середній бал">${isQualityMode ? row.avg.toFixed(2) : avgBadge}</td>
           <td data-label="Якісна успішність">${isQualityMode ? qualBadge : row.qualPct.toFixed(1) + '%'}</td>
         `;
@@ -1439,7 +1483,7 @@
         tr.innerHTML = `
           <td data-label="Клас"><strong>${escapeHtml(row.label)}</strong></td>
           <td data-label="Всього учнів">${row.totalItems}</td>
-          <td data-label="Якісних учнів (≥ 7)">${row.qualCount}</td>
+          <td data-label="Учнів на 7-12">${row.qualCount}</td>
           <td data-label="Оцінок">${row.marksCount}</td>
           <td data-label="Середній бал">${isQualityMode ? row.avg.toFixed(2) : avgBadge}</td>
           <td data-label="Якісна успішність">${isQualityMode ? qualBadge : row.qualPct.toFixed(1) + '%'}</td>
