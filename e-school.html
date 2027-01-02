@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Аналіз успішності: школа, класи, вчителі та відмінники</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 16px 24px;
+      line-height: 1.4;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      background: var(--card);
+      padding: 14px 20px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .upload-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: #f8fafc;
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 8px 14px;
+      cursor: pointer;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    .upload-box:hover, .upload-box.dragover {
+      border-color: var(--primary);
+      background-color: #eff6ff;
+    }
+
+    .upload-btn {
+      background: var(--primary);
+      color: #fff;
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 13px;
+      white-space: nowrap;
+      transition: background 0.2s;
+    }
+
+    .upload-box:hover .upload-btn {
+      background: var(--primary-hover);
+    }
+
+    .upload-hint {
+      font-size: 12px;
+      color: var(--muted);
+      max-width: 190px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .error {
+      background: #fee2e2;
+      color: #b91c1c;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      display: none;
+      font-size: 13px;
+    }
+
+    .dashboard {
+      display: none;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .filters-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .filter-group label {
+      font-size: 13px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    select {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .chart-wrapper, .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+    }
+
+    .pie-layout {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 36px;
+      flex-wrap: wrap;
+      padding: 10px 0;
+    }
+
+    .pie-canvas-box {
+      width: 280px;
+      height: 280px;
+      flex-shrink: 0;
+    }
+
+    .pie-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 260px;
+      max-width: 420px;
+      flex: 1;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      gap: 12px;
+    }
+
+    .legend-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .legend-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .legend-name {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .legend-desc {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .legend-right {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .legend-count {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .legend-pct {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 600;
+      color: var(--muted);
+      line-height: 1.25;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .badge-green { background: #dcfce7; color: #166534; }
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+    .badge-yellow { background: #fef3c7; color: #92400e; }
+    .badge-red { background: #fee2e2; color: #991b1b; }
+
+    @media (max-width: 1024px) {
+      .tabs {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 12px;
+      }
+      .top-bar {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 14px;
+        gap: 12px;
+      }
+      .upload-box {
+        justify-content: center;
+        padding: 10px;
+      }
+      .upload-btn {
+        width: 100%;
+        text-align: center;
+        padding: 10px;
+        font-size: 14px;
+      }
+      .upload-hint {
+        display: none;
+      }
+      .tabs {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+      .tab-btn {
+        justify-content: flex-start;
+        text-align: left;
+        padding: 10px 14px;
+      }
+      .stats-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .stat-card {
+        padding: 10px 12px;
+      }
+      .card {
+        padding: 14px;
+      }
+      .filters-bar {
+        width: 100%;
+      }
+      .filter-group {
+        width: 100%;
+      }
+      select {
+        flex: 1;
+        padding: 8px 10px;
+        font-size: 14px;
+      }
+      .pie-canvas-box {
+        width: 240px;
+        height: 240px;
+      }
+      .pie-legend {
+        min-width: 100%;
+      }
+
+      table.compact-table th,
+      table.compact-table td {
+        padding: 8px 6px;
+        font-size: 12.5px;
+        white-space: normal;
+        word-break: break-word;
+      }
+
+      table.cards-on-mobile thead {
+        display: none;
+      }
+      table.cards-on-mobile,
+      table.cards-on-mobile tbody,
+      table.cards-on-mobile tr,
+      table.cards-on-mobile td {
+        display: block;
+        width: 100%;
+      }
+      table.cards-on-mobile tr {
+        background: #f8fafc;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 10px 12px;
+        margin-bottom: 10px;
+      }
+      table.cards-on-mobile tr:last-child {
+        margin-bottom: 0;
+      }
+      table.cards-on-mobile td {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 5px 0;
+        border-bottom: 1px dashed #e2e8f0;
+        font-size: 13px;
+        text-align: right;
+      }
+      table.cards-on-mobile td:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+      table.cards-on-mobile td:first-child {
+        padding-top: 0;
+      }
+      table.cards-on-mobile td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        color: var(--muted);
+        text-align: left;
+        flex-shrink: 0;
+      }
+      table.cards-on-mobile td.empty-state {
+        display: block;
+        text-align: center;
+        padding: 16px 8px;
+      }
+      table.cards-on-mobile td.empty-state::before {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="top-bar">
+    <div>
+      <h1>Аналіз успішності</h1>
+      <p class="subtitle">Джерело за замовчуванням: <code>data/school-data.json</code></p>
+    </div>
+
+    <label class="upload-box" id="dropZone" for="fileInput">
+      <span class="upload-btn">Обрати інший JSON</span>
+      <span class="upload-hint" id="fileNameHint">Очікування data/school-data.json...</span>
+      <input type="file" id="fileInput" accept=".json,application/json">
+    </label>
+  </div>
+
+  <div class="error" id="errorBox"></div>
+
+  <div class="dashboard" id="dashboard">
+    <div class="tabs" id="modeTabs">
+      <button class="tab-btn active" data-mode="class_avg">Середній бал класів</button>
+      <button class="tab-btn" data-mode="class_qual">Якісна успішність класів</button>
+      <button class="tab-btn" data-mode="teacher_avg">Середній бал вчителів</button>
+      <button class="tab-btn" data-mode="teacher_qual">Якісна успішність вчителів</button>
+      <button class="tab-btn" data-mode="school_pie">Якісна успішність школи</button>
+      <button class="tab-btn" data-mode="excellent">Відмінники</button>
+      <button class="tab-btn" data-mode="attention">Зверніть увагу</button>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-label" id="statEntityLabel">Всього класів</span>
+        <span class="stat-value" id="statEntities">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label" id="statSecondLabel">Враховано оцінок</span>
+        <span class="stat-value" id="statMarks">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Середній бал</span>
+        <span class="stat-value" id="statAvg">0.00</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label" id="statQualLabel">Якісних учнів (усі ≥ 7)</span>
+        <span class="stat-value" id="statQual">0.0%</span>
+      </div>
+    </div>
+
+    <div class="card" id="chartCard">
+      <div class="card-header">
+        <h2 class="card-title" id="chartTitle">Середня оцінка кожного класу</h2>
+        <div class="filters-bar" id="chartFiltersSlot">
+          <div class="filter-group" id="classFilterWrap" style="display: none;">
+            <label for="classFilter">Клас:</label>
+            <select id="classFilter">
+              <option value="ALL">Усі класи</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="subjectFilter">Предмет:</label>
+            <select id="subjectFilter">
+              <option value="ALL">Усі предмети</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-wrapper" id="barChartWrap">
+        <canvas id="barChart"></canvas>
+      </div>
+
+      <div class="pie-layout" id="pieChartWrap" style="display: none;">
+        <div class="pie-canvas-box">
+          <canvas id="pieChart"></canvas>
+        </div>
+        <div class="pie-legend" id="pieLegend"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title" id="tableTitle">Зведена таблиця по класах</h2>
+        <div class="filters-bar" id="tableFiltersSlot"></div>
+      </div>
+      <div class="table-wrapper">
+        <table id="mainTable">
+          <thead id="tableHead"></thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const DEFAULT_DATA_PATH = 'data/school-data.json';
+
+  const fileInput = document.getElementById('fileInput');
+  const dropZone = document.getElementById('dropZone');
+  const fileNameHint = document.getElementById('fileNameHint');
+  const errorBox = document.getElementById('errorBox');
+  const dashboard = document.getElementById('dashboard');
+  const subjectFilter = document.getElementById('subjectFilter');
+  const classFilter = document.getElementById('classFilter');
+  const classFilterWrap = document.getElementById('classFilterWrap');
+  const chartFiltersSlot = document.getElementById('chartFiltersSlot');
+  const tableFiltersSlot = document.getElementById('tableFiltersSlot');
+  const chartCard = document.getElementById('chartCard');
+  const modeTabs = document.getElementById('modeTabs');
+  const barChartWrap = document.getElementById('barChartWrap');
+  const pieChartWrap = document.getElementById('pieChartWrap');
+  const pieLegend = document.getElementById('pieLegend');
+  const mainTable = document.getElementById('mainTable');
+  const canvas = document.getElementById('barChart');
+  const ctx = canvas.getContext('2d');
+  const pieCanvas = document.getElementById('pieChart');
+  const pieCtx = pieCanvas.getContext('2d');
+
+  let rawData = [];
+  let currentMode = 'class_avg';
+
+  // Автоматичне завантаження data/school-data.json при старті
+  async function autoLoadData() {
+    try {
+      const response = await fetch(DEFAULT_DATA_PATH);
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      const parsed = await response.json();
+      processJsonData(parsed, DEFAULT_DATA_PATH);
+    } catch (err) {
+      fileNameHint.textContent = 'або перетягніть JSON сюди';
+      console.info('Автозавантаження не виконано (потрібен вебсервер або файл відсутній):', err.message);
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', autoLoadData);
+
+  modeTabs.addEventListener('click', (e) => {
+    const btn = e.target.closest('.tab-btn');
+    if (!btn) return;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentMode = btn.dataset.mode;
+
+    const isTableOnlyMode = currentMode === 'excellent' || currentMode === 'attention';
+    const showClassFilter = currentMode.startsWith('teacher_') || currentMode === 'school_pie' || isTableOnlyMode;
+
+    classFilterWrap.style.display = showClassFilter ? 'flex' : 'none';
+    if (!showClassFilter) classFilter.value = 'ALL';
+
+    if (isTableOnlyMode) {
+      chartCard.style.display = 'none';
+      tableFiltersSlot.appendChild(chartFiltersSlot);
+    } else {
+      chartCard.style.display = 'block';
+      document.querySelector('#chartCard .card-header').appendChild(chartFiltersSlot);
+    }
+
+    if (rawData.length) renderAll();
+  });
+
+  dropZone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropZone.classList.add('dragover');
+  });
+
+  dropZone.addEventListener('dragleave', () => {
+    dropZone.classList.remove('dragover');
+  });
+
+  dropZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropZone.classList.remove('dragover');
+    if (e.dataTransfer.files.length) {
+      handleFile(e.dataTransfer.files[0]);
+    }
+  });
+
+  fileInput.addEventListener('change', (e) => {
+    if (e.target.files.length) {
+      handleFile(e.target.files[0]);
+    }
+  });
+
+  subjectFilter.addEventListener('change', () => renderAll());
+  classFilter.addEventListener('change', () => renderAll());
+
+  window.addEventListener('resize', () => {
+    if (rawData.length && currentMode !== 'excellent' && currentMode !== 'attention') renderAll();
+  });
+
+  function showError(msg) {
+    errorBox.textContent = msg;
+    errorBox.style.display = 'block';
+    dashboard.style.display = 'none';
+  }
+
+  function hideError() {
+    errorBox.style.display = 'none';
+  }
+
+  function processJsonData(parsed, sourceLabel) {
+    hideError();
+    if (!Array.isArray(parsed) || parsed.length === 0) {
+      throw new Error('JSON повинен містити непорожній масив об’єктів.');
+    }
+
+    const valid = parsed.filter(item =>
+      item &&
+      typeof item.group === 'string' &&
+      typeof Number(item.mark) === 'number' &&
+      !isNaN(Number(item.mark))
+    );
+
+    if (valid.length === 0) {
+      throw new Error('Не знайдено коректних записів із полями "group" та "mark".');
+    }
+
+    rawData = valid;
+    fileNameHint.textContent = sourceLabel;
+    populateFilters();
+    dashboard.style.display = 'block';
+    renderAll();
+  }
+
+  function handleFile(file) {
+    const reader = new FileReader();
+
+    reader.onload = (e) => {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        processJsonData(parsed, file.name);
+      } catch (err) {
+        showError('Помилка читання файлу: ' + err.message);
+      }
+    };
+
+    reader.onerror = () => showError('Не вдалося прочитати файл.');
+    reader.readAsText(file, 'UTF-8');
+  }
+
+  function populateFilters() {
+    const subjects = new Set();
+    const classes = new Set();
+
+    rawData.forEach(item => {
+      if (item.subject) subjects.add(item.subject.trim());
+      if (item.group) classes.add(item.group.trim());
+    });
+
+    const sortedSubjects = Array.from(subjects).sort((a, b) => a.localeCompare(b, 'uk'));
+    subjectFilter.innerHTML = '<option value="ALL">Усі предмети</option>';
+    sortedSubjects.forEach(subj => {
+      const opt = document.createElement('option');
+      opt.value = subj;
+      opt.textContent = subj;
+      subjectFilter.appendChild(opt);
+    });
+
+    const sortedClasses = Array.from(classes).sort((a, b) => a.localeCompare(b, 'uk', { numeric: true }));
+    classFilter.innerHTML = '<option value="ALL">Усі класи</option>';
+    sortedClasses.forEach(cls => {
+      const opt = document.createElement('option');
+      opt.value = cls;
+      opt.textContent = cls;
+      classFilter.appendChild(opt);
+    });
+  }
+
+  function extractTeachers(teacherField) {
+    if (!teacherField || typeof teacherField !== 'string') return ['Не вказано'];
+    const list = teacherField.split('/').map(t => t.trim()).filter(Boolean);
+    return list.length ? list : ['Не вказано'];
+  }
+
+  function getMarkLevel(mark) {
+    if (mark >= 10) return 4;
+    if (mark >= 7) return 3;
+    if (mark >= 4) return 2;
+    return 1;
+  }
+
+  function renderAll() {
+    const selectedSubject = subjectFilter.value;
+    const selectedClass = classFilter.value;
+    const isTeacherMode = currentMode.startsWith('teacher_');
+    const isSchoolPieMode = currentMode === 'school_pie';
+    const isExcellentMode = currentMode === 'excellent';
+    const isAttentionMode = currentMode === 'attention';
+    const isQualityMode = currentMode.endsWith('_qual');
+
+    const filtered = rawData.filter(item => {
+      const matchSubj = selectedSubject === 'ALL' || (item.subject || '').trim() === selectedSubject;
+      const matchClass = !(isTeacherMode || isSchoolPieMode || isExcellentMode || isAttentionMode) || selectedClass === 'ALL' || (item.group || '').trim() === selectedClass;
+      return matchSubj && matchClass;
+    });
+
+    if (isAttentionMode) {
+      renderAttentionMode(filtered);
+      return;
+    }
+
+    if (isExcellentMode) {
+      renderExcellentMode(filtered);
+      return;
+    }
+
+    if (isSchoolPieMode) {
+      barChartWrap.style.display = 'none';
+      pieChartWrap.style.display = 'flex';
+      renderSchoolPieMode(filtered);
+      return;
+    }
+
+    barChartWrap.style.display = 'block';
+    pieChartWrap.style.display = 'none';
+
+    let globalSum = 0;
+    let globalCount = 0;
+    let globalQualMarksCount = 0;
+    let chartData = [];
+
+    document.getElementById('statSecondLabel').textContent = 'Враховано оцінок';
+
+    if (isTeacherMode) {
+      const map = new Map();
+
+      filtered.forEach(item => {
+        const mark = Number(item.mark);
+        const isQual = mark >= 7;
+
+        globalSum += mark;
+        globalCount += 1;
+        if (isQual) globalQualMarksCount += 1;
+
+        const teachers = extractTeachers(item.teacher);
+        teachers.forEach(teacherName => {
+          if (!map.has(teacherName)) {
+            map.set(teacherName, { sum: 0, count: 0, qualCount: 0, subjects: new Set() });
+          }
+          const entry = map.get(teacherName);
+          entry.sum += mark;
+          entry.count += 1;
+          if (isQual) entry.qualCount += 1;
+          if (item.subject) entry.subjects.add(item.subject.trim());
+        });
+      });
+
+      const sortedEntries = Array.from(map.entries()).sort((a, b) =>
+        a[0].localeCompare(b[0], 'uk', { numeric: true })
+      );
+
+      chartData = sortedEntries.map(([name, info]) => {
+        const avg = info.count ? info.sum / info.count : 0;
+        const qualPct = info.count ? (info.qualCount / info.count) * 100 : 0;
+        return {
+          label: name,
+          value: isQualityMode ? qualPct : avg,
+          avg: avg,
+          qualPct: qualPct,
+          qualCount: info.qualCount,
+          totalItems: info.count,
+          subjectsList: Array.from(info.subjects).sort((a, b) => a.localeCompare(b, 'uk'))
+        };
+      });
+
+      document.getElementById('statEntityLabel').textContent = 'Всього вчителів';
+      document.getElementById('statEntities').textContent = chartData.length;
+      document.getElementById('statMarks').textContent = globalCount;
+      document.getElementById('statAvg').textContent = globalCount ? (globalSum / globalCount).toFixed(2) : '0.00';
+      document.getElementById('statQualLabel').textContent = 'Якісних оцінок (≥ 7)';
+      document.getElementById('statQual').textContent = globalCount ? ((globalQualMarksCount / globalCount) * 100).toFixed(1) + '%' : '0.0%';
+
+    } else {
+      const groupsMap = new Map();
+
+      filtered.forEach(item => {
+        const groupName = item.group.trim();
+        const pupilName = (item.pupil || 'Невідомий учень').trim();
+        const mark = Number(item.mark);
+
+        globalSum += mark;
+        globalCount += 1;
+
+        if (!groupsMap.has(groupName)) {
+          groupsMap.set(groupName, { sum: 0, count: 0, pupilsMap: new Map() });
+        }
+        const gEntry = groupsMap.get(groupName);
+        gEntry.sum += mark;
+        gEntry.count += 1;
+
+        if (!gEntry.pupilsMap.has(pupilName)) {
+          gEntry.pupilsMap.set(pupilName, true);
+        }
+        if (mark < 7) {
+          gEntry.pupilsMap.set(pupilName, false);
+        }
+      });
+
+      const sortedGroups = Array.from(groupsMap.entries()).sort((a, b) =>
+        a[0].localeCompare(b[0], 'uk', { numeric: true })
+      );
+
+      let totalPupilsAll = 0;
+      let totalQualPupilsAll = 0;
+
+      chartData = sortedGroups.map(([name, info]) => {
+        const totalPupils = info.pupilsMap.size;
+        let qualPupils = 0;
+        info.pupilsMap.forEach(isQualPupil => {
+          if (isQualPupil) qualPupils += 1;
+        });
+
+        totalPupilsAll += totalPupils;
+        totalQualPupilsAll += qualPupils;
+
+        const avg = info.count ? info.sum / info.count : 0;
+        const qualPct = totalPupils ? (qualPupils / totalPupils) * 100 : 0;
+
+        return {
+          label: name,
+          value: isQualityMode ? qualPct : avg,
+          avg: avg,
+          qualPct: qualPct,
+          qualCount: qualPupils,
+          totalItems: totalPupils,
+          marksCount: info.count
+        };
+      });
+
+      document.getElementById('statEntityLabel').textContent = 'Всього класів';
+      document.getElementById('statEntities').textContent = chartData.length;
+      document.getElementById('statMarks').textContent = globalCount;
+      document.getElementById('statAvg').textContent = globalCount ? (globalSum / globalCount).toFixed(2) : '0.00';
+      document.getElementById('statQualLabel').textContent = 'Якісних учнів (усі ≥ 7)';
+      document.getElementById('statQual').textContent = totalPupilsAll ? ((totalQualPupilsAll / totalPupilsAll) * 100).toFixed(1) + '%' : '0.0%';
+    }
+
+    const titles = {
+      class_avg: 'Середня оцінка кожного класу (шкала 1–12)',
+      class_qual: 'Якісна успішність класів (% учнів з усіма оцінками ≥ 7)',
+      teacher_avg: 'Середній бал вчителів (шкала 1–12)',
+      teacher_qual: 'Якісна успішність вчителів (% оцінок ≥ 7)'
+    };
+    document.getElementById('chartTitle').textContent = titles[currentMode];
+    document.getElementById('tableTitle').textContent = isTeacherMode
+      ? 'Детальна статистика по вчителях'
+      : 'Детальна статистика по класах';
+
+    renderTable(chartData, isTeacherMode, isQualityMode);
+
+    const isMobile = window.innerWidth <= 640;
+    if (isTeacherMode || isMobile) {
+      drawHorizontalChart(chartData, isQualityMode, isTeacherMode);
+    } else {
+      drawVerticalChart(chartData, isQualityMode);
+    }
+  }
+
+  function renderAttentionMode(filtered) {
+    mainTable.className = 'cards-on-mobile';
+
+    const pupilsMap = new Map();
+    let globalSum = 0;
+    let globalCount = 0;
+
+    filtered.forEach(item => {
+      const groupName = item.group.trim();
+      const pupilName = (item.pupil || 'Невідомий учень').trim();
+      const key = `${groupName}|||${pupilName}`;
+      const mark = Number(item.mark);
+
+      globalSum += mark;
+      globalCount += 1;
+
+      if (!pupilsMap.has(key)) {
+        pupilsMap.set(key, {
+          group: groupName,
+          pupil: pupilName,
+          records: []
+        });
+      }
+      pupilsMap.get(key).records.push({
+        mark: mark,
+        subject: (item.subject || 'Не вказано').trim(),
+        teacher: item.teacher
+      });
+    });
+
+    const totalPupils = pupilsMap.size;
+    let matchedPupilsCount = 0;
+    const rows = [];
+
+    pupilsMap.forEach(p => {
+      if (p.records.length < 2) return;
+
+      const sorted = [...p.records].sort((a, b) => a.mark - b.mark);
+      const worstMark = sorted[0].mark;
+      const secondWorstMark = sorted[1].mark;
+
+      if (getMarkLevel(worstMark) !== getMarkLevel(secondWorstMark)) {
+        matchedPupilsCount += 1;
+
+        const worstRecords = sorted.filter(r => r.mark === worstMark);
+        worstRecords.forEach(rec => {
+          const teachers = extractTeachers(rec.teacher);
+          teachers.forEach(teacherName => {
+            rows.push({
+              teacher: teacherName,
+              subject: rec.subject,
+              mark: rec.mark,
+              group: p.group,
+              pupil: p.pupil
+            });
+          });
+        });
+      }
+    });
+
+    rows.sort((a, b) => {
+      const teacherCmp = a.teacher.localeCompare(b.teacher, 'uk');
+      if (teacherCmp !== 0) return teacherCmp;
+
+      const classCmp = a.group.localeCompare(b.group, 'uk', { numeric: true });
+      if (classCmp !== 0) return classCmp;
+
+      const pupilCmp = a.pupil.localeCompare(b.pupil, 'uk');
+      if (pupilCmp !== 0) return pupilCmp;
+
+      return a.subject.localeCompare(b.subject, 'uk');
+    });
+
+    document.getElementById('statEntityLabel').textContent = 'Учнів у списку';
+    document.getElementById('statEntities').textContent = matchedPupilsCount;
+    document.getElementById('statSecondLabel').textContent = 'Записів у таблиці';
+    document.getElementById('statMarks').textContent = rows.length;
+    document.getElementById('statAvg').textContent = globalCount ? (globalSum / globalCount).toFixed(2) : '0.00';
+    document.getElementById('statQualLabel').textContent = 'Частка від вибірки';
+    document.getElementById('statQual').textContent = totalPupils ? ((matchedPupilsCount / totalPupils) * 100).toFixed(1) + '%' : '0.0%';
+
+    document.getElementById('tableTitle').textContent = 'Зверніть увагу (одна оцінка тягне рівень униз)';
+
+    const thead = document.getElementById('tableHead');
+    const tbody = document.getElementById('tableBody');
+
+    thead.innerHTML = `
+      <tr>
+        <th style="width: 55px;">№</th>
+        <th>Вчитель</th>
+        <th>Предмет</th>
+        <th style="width: 90px;">Оцінка</th>
+        <th style="width: 90px;">Клас</th>
+        <th>Учень</th>
+      </tr>
+    `;
+
+    tbody.innerHTML = '';
+
+    if (rows.length === 0) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td colspan="6" class="empty-state">За обраними фільтрами учнів із переходом рівня на найгіршій оцінці не знайдено.</td>`;
+      tbody.appendChild(tr);
+      return;
+    }
+
+    rows.forEach((row, index) => {
+      const tr = document.createElement('tr');
+      const badgeClass = getBadgeClass(row.mark, false);
+      tr.innerHTML = `
+        <td data-label="№">${index + 1}</td>
+        <td data-label="Вчитель"><strong>${escapeHtml(row.teacher)}</strong></td>
+        <td data-label="Предмет">${escapeHtml(row.subject)}</td>
+        <td data-label="Оцінка"><span class="badge ${badgeClass}">${row.mark}</span></td>
+        <td data-label="Клас">${escapeHtml(row.group)}</td>
+        <td data-label="Учень">${escapeHtml(row.pupil)}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderExcellentMode(filtered) {
+    mainTable.className = 'compact-table';
+
+    const pupilsMap = new Map();
+    let globalSum = 0;
+    let globalCount = 0;
+
+    filtered.forEach(item => {
+      const groupName = item.group.trim();
+      const pupilName = (item.pupil || 'Невідомий учень').trim();
+      const key = `${groupName}|||${pupilName}`;
+      const mark = Number(item.mark);
+
+      globalSum += mark;
+      globalCount += 1;
+
+      if (!pupilsMap.has(key)) {
+        pupilsMap.set(key, {
+          group: groupName,
+          pupil: pupilName,
+          minMark: mark
+        });
+      } else {
+        const p = pupilsMap.get(key);
+        if (mark < p.minMark) p.minMark = mark;
+      }
+    });
+
+    const totalPupils = pupilsMap.size;
+    const excellentList = [];
+
+    pupilsMap.forEach(p => {
+      if (p.minMark >= 10) {
+        excellentList.push(p);
+      }
+    });
+
+    excellentList.sort((a, b) => {
+      const classCmp = a.group.localeCompare(b.group, 'uk', { numeric: true });
+      if (classCmp !== 0) return classCmp;
+      return a.pupil.localeCompare(b.pupil, 'uk');
+    });
+
+    document.getElementById('statEntityLabel').textContent = 'Кількість відмінників';
+    document.getElementById('statEntities').textContent = excellentList.length;
+    document.getElementById('statSecondLabel').textContent = 'Всього учнів у вибірці';
+    document.getElementById('statMarks').textContent = totalPupils;
+    document.getElementById('statAvg').textContent = globalCount ? (globalSum / globalCount).toFixed(2) : '0.00';
+    document.getElementById('statQualLabel').textContent = 'Частка відмінників';
+    document.getElementById('statQual').textContent = totalPupils ? ((excellentList.length / totalPupils) * 100).toFixed(1) + '%' : '0.0%';
+
+    document.getElementById('tableTitle').textContent = 'Відмінники (усі оцінки ≥ 10)';
+
+    const thead = document.getElementById('tableHead');
+    const tbody = document.getElementById('tableBody');
+
+    thead.innerHTML = `
+      <tr>
+        <th style="width: 48px;">№</th>
+        <th style="width: 90px;">Клас</th>
+        <th>Учень</th>
+      </tr>
+    `;
+
+    tbody.innerHTML = '';
+
+    if (excellentList.length === 0) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td colspan="3" class="empty-state">За обраними фільтрами учнів, у яких усі оцінки ≥ 10, не знайдено.</td>`;
+      tbody.appendChild(tr);
+      return;
+    }
+
+    excellentList.forEach((student, index) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${index + 1}</td>
+        <td><span class="badge badge-green">${escapeHtml(student.group)}</span></td>
+        <td><strong>${escapeHtml(student.pupil)}</strong></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderSchoolPieMode(filtered) {
+    mainTable.className = 'compact-table';
+
+    let globalSum = 0;
+    let globalCount = 0;
+    const pupilsMap = new Map();
+
+    filtered.forEach(item => {
+      const groupName = item.group.trim();
+      const pupilName = (item.pupil || 'Невідомий учень').trim();
+      const key = `${groupName}|||${pupilName}`;
+      const mark = Number(item.mark);
+
+      globalSum += mark;
+      globalCount += 1;
+
+      if (!pupilsMap.has(key)) {
+        pupilsMap.set(key, {
+          group: groupName,
+          pupil: pupilName,
+          minMark: mark,
+          maxMark: mark,
+          sum: mark,
+          count: 1
+        });
+      } else {
+        const p = pupilsMap.get(key);
+        if (mark < p.minMark) p.minMark = mark;
+        if (mark > p.maxMark) p.maxMark = mark;
+        p.sum += mark;
+        p.count += 1;
+      }
+    });
+
+    const levels = [
+      {
+        id: 'high',
+        name: 'Високий рівень',
+        desc: 'Усі оцінки 10–12 (мін. ≥ 10)',
+        color: '#16a34a',
+        badge: 'badge-green',
+        count: 0
+      },
+      {
+        id: 'sufficient',
+        name: 'Достатній рівень',
+        desc: 'Усі оцінки ≥ 7 (мін. 7–9)',
+        color: '#2563eb',
+        badge: 'badge-blue',
+        count: 0
+      },
+      {
+        id: 'average',
+        name: 'Середній рівень',
+        desc: 'Усі оцінки ≥ 4 (мін. 4–6)',
+        color: '#f59e0b',
+        badge: 'badge-yellow',
+        count: 0
+      },
+      {
+        id: 'initial',
+        name: 'Початковий рівень',
+        desc: 'Є оцінки 1–3 (мін. ≤ 3)',
+        color: '#dc2626',
+        badge: 'badge-red',
+        count: 0
+      }
+    ];
+
+    pupilsMap.forEach(p => {
+      if (p.minMark >= 10) {
+        levels[0].count += 1;
+      } else if (p.minMark >= 7) {
+        levels[1].count += 1;
+      } else if (p.minMark >= 4) {
+        levels[2].count += 1;
+      } else {
+        levels[3].count += 1;
+      }
+    });
+
+    const totalPupils = pupilsMap.size;
+    const qualPupils = levels[0].count + levels[1].count;
+
+    document.getElementById('statEntityLabel').textContent = 'Всього учнів';
+    document.getElementById('statEntities').textContent = totalPupils;
+    document.getElementById('statSecondLabel').textContent = 'Враховано оцінок';
+    document.getElementById('statMarks').textContent = globalCount;
+    document.getElementById('statAvg').textContent = globalCount ? (globalSum / globalCount).toFixed(2) : '0.00';
+    document.getElementById('statQualLabel').textContent = 'Якісних учнів (усі ≥ 7)';
+    document.getElementById('statQual').textContent = totalPupils ? ((qualPupils / totalPupils) * 100).toFixed(1) + '%' : '0.0%';
+
+    document.getElementById('chartTitle').textContent = 'Якісна успішність школи (розподіл учнів за рівнями)';
+    document.getElementById('tableTitle').textContent = 'Зведена таблиця за рівнями досягнень учнів';
+
+    pieLegend.innerHTML = '';
+    levels.forEach(lvl => {
+      const pct = totalPupils ? ((lvl.count / totalPupils) * 100).toFixed(1) : '0.0';
+      const itemDiv = document.createElement('div');
+      itemDiv.className = 'legend-item';
+      itemDiv.innerHTML = `
+        <div class="legend-left">
+          <span class="legend-dot" style="background: ${lvl.color};"></span>
+          <div>
+            <div class="legend-name">${lvl.name}</div>
+            <div class="legend-desc">${lvl.desc}</div>
+          </div>
+        </div>
+        <div class="legend-right">
+          <div class="legend-count">${lvl.count} учн.</div>
+          <div class="legend-pct">${pct}%</div>
+        </div>
+      `;
+      pieLegend.appendChild(itemDiv);
+    });
+
+    const thead = document.getElementById('tableHead');
+    const tbody = document.getElementById('tableBody');
+    thead.innerHTML = `
+      <tr>
+        <th>Рівень<br>успішності</th>
+        <th>Критерій<br>оцінювання</th>
+        <th>К-сть<br>учнів</th>
+        <th>Частка</th>
+      </tr>
+    `;
+
+    tbody.innerHTML = '';
+    levels.forEach(lvl => {
+      const pct = totalPupils ? ((lvl.count / totalPupils) * 100).toFixed(1) : '0.0';
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><span class="badge ${lvl.badge}">${lvl.name}</span></td>
+        <td>${lvl.desc}</td>
+        <td><strong>${lvl.count}</strong></td>
+        <td>${pct}%</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    drawPieChart(levels, totalPupils);
+  }
+
+  function drawPieChart(levels, total) {
+    const dpr = window.devicePixelRatio || 1;
+    const size = pieCanvas.parentElement.clientWidth || 280;
+
+    pieCanvas.width = size * dpr;
+    pieCanvas.height = size * dpr;
+    pieCanvas.style.width = size + 'px';
+    pieCanvas.style.height = size + 'px';
+
+    pieCtx.scale(dpr, dpr);
+    pieCtx.clearRect(0, 0, size, size);
+
+    const cx = size / 2;
+    const cy = size / 2;
+    const radius = (size / 2) - 10;
+
+    if (total === 0) {
+      pieCtx.fillStyle = '#e2e8f0';
+      pieCtx.beginPath();
+      pieCtx.arc(cx, cy, radius, 0, Math.PI * 2);
+      pieCtx.fill();
+      return;
+    }
+
+    let startAngle = -Math.PI / 2;
+
+    levels.forEach(lvl => {
+      if (lvl.count === 0) return;
+      const sliceAngle = (lvl.count / total) * Math.PI * 2;
+      const endAngle = startAngle + sliceAngle;
+
+      pieCtx.beginPath();
+      pieCtx.moveTo(cx, cy);
+      pieCtx.arc(cx, cy, radius, startAngle, endAngle);
+      pieCtx.closePath();
+      pieCtx.fillStyle = lvl.color;
+      pieCtx.fill();
+
+      pieCtx.lineWidth = 2;
+      pieCtx.strokeStyle = '#ffffff';
+      pieCtx.stroke();
+
+      const pct = (lvl.count / total) * 100;
+      if (pct >= 6) {
+        const midAngle = startAngle + sliceAngle / 2;
+        const textR = radius * 0.62;
+        const tx = cx + Math.cos(midAngle) * textR;
+        const ty = cy + Math.sin(midAngle) * textR;
+
+        pieCtx.fillStyle = '#ffffff';
+        pieCtx.font = 'bold 14px sans-serif';
+        pieCtx.textAlign = 'center';
+        pieCtx.textBaseline = 'middle';
+        pieCtx.fillText(lvl.count.toString(), tx, ty);
+      }
+
+      startAngle = endAngle;
+    });
+  }
+
+  function getColor(val, isQuality) {
+    if (isQuality) {
+      if (val >= 75) return '#16a34a';
+      if (val >= 50) return '#2563eb';
+      if (val >= 25) return '#f59e0b';
+      return '#dc2626';
+    } else {
+      if (val >= 9) return '#16a34a';
+      if (val >= 7) return '#2563eb';
+      if (val >= 4) return '#f59e0b';
+      return '#dc2626';
+    }
+  }
+
+  function getBadgeClass(val, isQuality) {
+    if (isQuality) {
+      if (val >= 75) return 'badge-green';
+      if (val >= 50) return 'badge-blue';
+      if (val >= 25) return 'badge-yellow';
+      return 'badge-red';
+    } else {
+      if (val >= 9) return 'badge-green';
+      if (val >= 7) return 'badge-blue';
+      if (val >= 4) return 'badge-yellow';
+      return 'badge-red';
+    }
+  }
+
+  function renderTable(data, isTeacherMode, isQualityMode) {
+    mainTable.className = 'cards-on-mobile';
+
+    const thead = document.getElementById('tableHead');
+    const tbody = document.getElementById('tableBody');
+
+    if (isTeacherMode) {
+      thead.innerHTML = `
+        <tr>
+          <th>Вчитель</th>
+          <th>Предмети</th>
+          <th>Оцінок</th>
+          <th>Оцінок ≥ 7</th>
+          <th>Середній<br>бал</th>
+          <th>Якісна<br>успішність</th>
+        </tr>
+      `;
+    } else {
+      thead.innerHTML = `
+        <tr>
+          <th>Клас</th>
+          <th>Всього<br>учнів</th>
+          <th>Якісних учнів<br>(усі ≥ 7)</th>
+          <th>Оцінок</th>
+          <th>Середній<br>бал</th>
+          <th>Якісна<br>успішність</th>
+        </tr>
+      `;
+    }
+
+    tbody.innerHTML = '';
+    data.forEach(row => {
+      const tr = document.createElement('tr');
+      const avgBadge = `<span class="badge ${getBadgeClass(row.avg, false)}">${row.avg.toFixed(2)}</span>`;
+      const qualBadge = `<span class="badge ${getBadgeClass(row.qualPct, true)}">${row.qualPct.toFixed(1)}%</span>`;
+
+      if (isTeacherMode) {
+        tr.innerHTML = `
+          <td data-label="Вчитель"><strong>${escapeHtml(row.label)}</strong></td>
+          <td data-label="Предмети">${escapeHtml(row.subjectsList.join(', '))}</td>
+          <td data-label="Оцінок">${row.totalItems}</td>
+          <td data-label="Оцінок ≥ 7">${row.qualCount}</td>
+          <td data-label="Середній бал">${isQualityMode ? row.avg.toFixed(2) : avgBadge}</td>
+          <td data-label="Якісна успішність">${isQualityMode ? qualBadge : row.qualPct.toFixed(1) + '%'}</td>
+        `;
+      } else {
+        tr.innerHTML = `
+          <td data-label="Клас"><strong>${escapeHtml(row.label)}</strong></td>
+          <td data-label="Всього учнів">${row.totalItems}</td>
+          <td data-label="Якісних учнів (≥ 7)">${row.qualCount}</td>
+          <td data-label="Оцінок">${row.marksCount}</td>
+          <td data-label="Середній бал">${isQualityMode ? row.avg.toFixed(2) : avgBadge}</td>
+          <td data-label="Якісна успішність">${isQualityMode ? qualBadge : row.qualPct.toFixed(1) + '%'}</td>
+        `;
+      }
+      tbody.appendChild(tr);
+    });
+  }
+
+  function drawVerticalChart(data, isQuality) {
+    const dpr = window.devicePixelRatio || 1;
+    const containerWidth = canvas.parentElement.clientWidth;
+    const minBarSpace = 58;
+    const width = Math.max(containerWidth, data.length * minBarSpace + 80);
+    const height = 320;
+
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    canvas.style.width = width + 'px';
+    canvas.style.height = height + 'px';
+
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, width, height);
+
+    if (data.length === 0) return;
+
+    const padLeft = 46;
+    const padRight = 20;
+    const padTop = 28;
+    const padBottom = 38;
+    const chartW = width - padLeft - padRight;
+    const chartH = height - padTop - padBottom;
+    const maxVal = isQuality ? 100 : 12;
+    const stepGrid = isQuality ? 20 : 2;
+
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.fillStyle = '#64748b';
+    ctx.font = '12px sans-serif';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+
+    for (let v = 0; v <= maxVal; v += stepGrid) {
+      const y = padTop + chartH - (v / maxVal) * chartH;
+      ctx.beginPath();
+      ctx.moveTo(padLeft, y);
+      ctx.lineTo(width - padRight, y);
+      ctx.stroke();
+      ctx.fillText(isQuality ? v + '%' : v.toString(), padLeft - 8, y);
+    }
+
+    const step = chartW / data.length;
+    const barW = Math.min(44, step * 0.6);
+
+    data.forEach((item, i) => {
+      const barH = (item.value / maxVal) * chartH;
+      const x = padLeft + i * step + (step - barW) / 2;
+      const y = padTop + chartH - barH;
+
+      ctx.fillStyle = getColor(item.value, isQuality);
+
+      ctx.beginPath();
+      const r = Math.min(6, barW / 2, barH);
+      ctx.moveTo(x, y + barH);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.lineTo(x + barW - r, y);
+      ctx.quadraticCurveTo(x + barW, y, x + barW, y + r);
+      ctx.lineTo(x + barW, y + barH);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#1e293b';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      const valText = isQuality ? item.value.toFixed(1) + '%' : item.value.toFixed(2);
+      ctx.fillText(valText, x + barW / 2, y - 4);
+
+      ctx.fillStyle = '#334155';
+      ctx.font = '13px sans-serif';
+      ctx.textBaseline = 'top';
+      ctx.fillText(item.label, x + barW / 2, padTop + chartH + 8);
+    });
+  }
+
+  function drawHorizontalChart(data, isQuality, isTeacherMode) {
+    const dpr = window.devicePixelRatio || 1;
+    const width = canvas.parentElement.clientWidth;
+    const rowHeight = 36;
+    const padLeft = isTeacherMode ? 145 : 52;
+    const padRight = 56;
+    const padTop = 10;
+    const padBottom = 26;
+    const height = Math.max(180, data.length * rowHeight + padTop + padBottom);
+
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    canvas.style.width = width + 'px';
+    canvas.style.height = height + 'px';
+
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, width, height);
+
+    if (data.length === 0) return;
+
+    const chartW = Math.max(80, width - padLeft - padRight);
+    const chartH = height - padTop - padBottom;
+    const maxVal = isQuality ? 100 : 12;
+    const stepGrid = isQuality ? 25 : 3;
+
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.fillStyle = '#64748b';
+    ctx.font = '11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+
+    for (let v = 0; v <= maxVal; v += stepGrid) {
+      const x = padLeft + (v / maxVal) * chartW;
+      ctx.beginPath();
+      ctx.moveTo(x, padTop);
+      ctx.lineTo(x, padTop + chartH);
+      ctx.stroke();
+      ctx.fillText(isQuality ? v + '%' : v.toString(), x, padTop + chartH + 6);
+    }
+
+    const barH = 20;
+
+    data.forEach((item, i) => {
+      const barW = (item.value / maxVal) * chartW;
+      const x = padLeft;
+      const y = padTop + i * rowHeight + (rowHeight - barH) / 2;
+
+      ctx.fillStyle = '#334155';
+      ctx.font = isTeacherMode ? '13px sans-serif' : 'bold 13px sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(item.label, padLeft - 10, y + barH / 2);
+
+      ctx.fillStyle = getColor(item.value, isQuality);
+      ctx.beginPath();
+      const r = Math.min(5, barH / 2, barW);
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + barW - r, y);
+      ctx.quadraticCurveTo(x + barW, y, x + barW, y + r);
+      ctx.lineTo(x + barW, y + barH - r);
+      ctx.quadraticCurveTo(x + barW, y + barH, x + barW - r, y + barH);
+      ctx.lineTo(x, y + barH);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#1e293b';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      const valText = isQuality ? item.value.toFixed(1) + '%' : item.value.toFixed(2);
+      ctx.fillText(valText, x + barW + 6, y + barH / 2);
+    });
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, m => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[m]));
+  }
+</script>
+
+</body>
+</html>
